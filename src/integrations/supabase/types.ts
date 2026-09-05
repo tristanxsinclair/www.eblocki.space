@@ -80,6 +80,147 @@ export type Database = {
         }
         Relationships: []
       }
+      audit_checkpoint_schedules: {
+        Row: {
+          created_at: string
+          frequency: string
+          hour_local: number
+          timezone: string
+          updated_at: string
+          user_id: string
+          weekday: number | null
+        }
+        Insert: {
+          created_at?: string
+          frequency?: string
+          hour_local?: number
+          timezone?: string
+          updated_at?: string
+          user_id: string
+          weekday?: number | null
+        }
+        Update: {
+          created_at?: string
+          frequency?: string
+          hour_local?: number
+          timezone?: string
+          updated_at?: string
+          user_id?: string
+          weekday?: number | null
+        }
+        Relationships: []
+      }
+      audit_checkpoints: {
+        Row: {
+          chain_hash: string | null
+          chain_seq: number | null
+          created_at: string
+          event_count: number | null
+          id: string
+          kind: string
+          note: string | null
+          previous_source_digest: string | null
+          root_hash: string | null
+          signature_key_id: string | null
+          source_changed: boolean
+          source_counts: Json
+          source_digest: string
+          user_id: string
+        }
+        Insert: {
+          chain_hash?: string | null
+          chain_seq?: number | null
+          created_at?: string
+          event_count?: number | null
+          id?: string
+          kind?: string
+          note?: string | null
+          previous_source_digest?: string | null
+          root_hash?: string | null
+          signature_key_id?: string | null
+          source_changed?: boolean
+          source_counts?: Json
+          source_digest: string
+          user_id: string
+        }
+        Update: {
+          chain_hash?: string | null
+          chain_seq?: number | null
+          created_at?: string
+          event_count?: number | null
+          id?: string
+          kind?: string
+          note?: string | null
+          previous_source_digest?: string | null
+          root_hash?: string | null
+          signature_key_id?: string | null
+          source_changed?: boolean
+          source_counts?: Json
+          source_digest?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      audit_receipts: {
+        Row: {
+          build_ref: string | null
+          chain_verified: boolean
+          created_at: string
+          event_count: number
+          exported_at: string | null
+          first_event_at: string | null
+          id: string
+          last_event_at: string | null
+          revoked_at: string | null
+          root_hash: string
+          signature: string | null
+          signature_key_id: string | null
+          signed_at: string | null
+          source_digest: string | null
+          token: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          build_ref?: string | null
+          chain_verified?: boolean
+          created_at?: string
+          event_count?: number
+          exported_at?: string | null
+          first_event_at?: string | null
+          id?: string
+          last_event_at?: string | null
+          revoked_at?: string | null
+          root_hash: string
+          signature?: string | null
+          signature_key_id?: string | null
+          signed_at?: string | null
+          source_digest?: string | null
+          token: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          build_ref?: string | null
+          chain_verified?: boolean
+          created_at?: string
+          event_count?: number
+          exported_at?: string | null
+          first_event_at?: string | null
+          id?: string
+          last_event_at?: string | null
+          revoked_at?: string | null
+          root_hash?: string
+          signature?: string | null
+          signature_key_id?: string | null
+          signed_at?: string | null
+          source_digest?: string | null
+          token?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       beta_feedback: {
         Row: {
           body: string
@@ -109,34 +250,43 @@ export type Database = {
       }
       coach_interactions: {
         Row: {
+          assistance_boundary: string | null
           assistant_output: string | null
+          blocked_actions: string[] | null
           created_at: string
           id: string
           mode: string | null
           proof_contract_id: string | null
           proof_required: boolean | null
+          restriction_evidence: string[] | null
           state_detected: string | null
           user_id: string
           user_input: string
         }
         Insert: {
+          assistance_boundary?: string | null
           assistant_output?: string | null
+          blocked_actions?: string[] | null
           created_at?: string
           id?: string
           mode?: string | null
           proof_contract_id?: string | null
           proof_required?: boolean | null
+          restriction_evidence?: string[] | null
           state_detected?: string | null
           user_id: string
           user_input: string
         }
         Update: {
+          assistance_boundary?: string | null
           assistant_output?: string | null
+          blocked_actions?: string[] | null
           created_at?: string
           id?: string
           mode?: string | null
           proof_contract_id?: string | null
           proof_required?: boolean | null
+          restriction_evidence?: string[] | null
           state_detected?: string | null
           user_id?: string
           user_input?: string
@@ -147,6 +297,102 @@ export type Database = {
             columns: ["proof_contract_id"]
             isOneToOne: false
             referencedRelation: "proof_commitments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      coach_proof_links: {
+        Row: {
+          coach_interaction_id: string | null
+          created_at: string
+          id: string
+          proof_artifact_id: string | null
+          proof_commitment_id: string | null
+          user_id: string
+          verdict: string | null
+        }
+        Insert: {
+          coach_interaction_id?: string | null
+          created_at?: string
+          id?: string
+          proof_artifact_id?: string | null
+          proof_commitment_id?: string | null
+          user_id: string
+          verdict?: string | null
+        }
+        Update: {
+          coach_interaction_id?: string | null
+          created_at?: string
+          id?: string
+          proof_artifact_id?: string | null
+          proof_commitment_id?: string | null
+          user_id?: string
+          verdict?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coach_proof_links_coach_interaction_id_fkey"
+            columns: ["coach_interaction_id"]
+            isOneToOne: false
+            referencedRelation: "coach_interactions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coach_proof_links_proof_artifact_id_fkey"
+            columns: ["proof_artifact_id"]
+            isOneToOne: false
+            referencedRelation: "proof_artifacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coach_proof_links_proof_commitment_id_fkey"
+            columns: ["proof_commitment_id"]
+            isOneToOne: false
+            referencedRelation: "proof_commitments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      coach_transformations: {
+        Row: {
+          boundary: string | null
+          coach_interaction_id: string | null
+          created_at: string
+          id: string
+          input_kind: string
+          payload: Json
+          title: string | null
+          transform_type: string
+          user_id: string
+        }
+        Insert: {
+          boundary?: string | null
+          coach_interaction_id?: string | null
+          created_at?: string
+          id?: string
+          input_kind: string
+          payload?: Json
+          title?: string | null
+          transform_type: string
+          user_id: string
+        }
+        Update: {
+          boundary?: string | null
+          coach_interaction_id?: string | null
+          created_at?: string
+          id?: string
+          input_kind?: string
+          payload?: Json
+          title?: string | null
+          transform_type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coach_transformations_coach_interaction_id_fkey"
+            columns: ["coach_interaction_id"]
+            isOneToOne: false
+            referencedRelation: "coach_interactions"
             referencedColumns: ["id"]
           },
         ]
@@ -523,6 +769,147 @@ export type Database = {
         }
         Relationships: []
       }
+      evidence_chain_state: {
+        Row: {
+          last_hash: string
+          last_seq: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          last_hash?: string
+          last_seq?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          last_hash?: string
+          last_seq?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      evidence_items: {
+        Row: {
+          attachment_name: string | null
+          attachment_path: string | null
+          attachment_size: number | null
+          attachment_type: string | null
+          body: string | null
+          created_at: string
+          id: string
+          kind: string
+          promoted_proof_artifact_id: string | null
+          routed_commitment_id: string | null
+          routing_confidence: number
+          routing_reason: string | null
+          routing_source: string
+          source_url: string | null
+          status: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          attachment_name?: string | null
+          attachment_path?: string | null
+          attachment_size?: number | null
+          attachment_type?: string | null
+          body?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          promoted_proof_artifact_id?: string | null
+          routed_commitment_id?: string | null
+          routing_confidence?: number
+          routing_reason?: string | null
+          routing_source?: string
+          source_url?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          attachment_name?: string | null
+          attachment_path?: string | null
+          attachment_size?: number | null
+          attachment_type?: string | null
+          body?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          promoted_proof_artifact_id?: string | null
+          routed_commitment_id?: string | null
+          routing_confidence?: number
+          routing_reason?: string | null
+          routing_source?: string
+          source_url?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "evidence_items_promoted_proof_artifact_id_fkey"
+            columns: ["promoted_proof_artifact_id"]
+            isOneToOne: false
+            referencedRelation: "proof_artifacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "evidence_items_routed_commitment_id_fkey"
+            columns: ["routed_commitment_id"]
+            isOneToOne: false
+            referencedRelation: "proof_commitments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      evidence_row_versions: {
+        Row: {
+          chain_seq: number
+          id: string
+          operation: string
+          prev_hash: string
+          recorded_at: string
+          row_hash: string
+          row_id: string
+          snapshot: Json
+          source_table: string
+          user_id: string
+          version: number
+        }
+        Insert: {
+          chain_seq: number
+          id?: string
+          operation: string
+          prev_hash: string
+          recorded_at?: string
+          row_hash: string
+          row_id: string
+          snapshot: Json
+          source_table: string
+          user_id: string
+          version: number
+        }
+        Update: {
+          chain_seq?: number
+          id?: string
+          operation?: string
+          prev_hash?: string
+          recorded_at?: string
+          row_hash?: string
+          row_id?: string
+          snapshot?: Json
+          source_table?: string
+          user_id?: string
+          version?: number
+        }
+        Relationships: []
+      }
       identity_ledger: {
         Row: {
           created_at: string
@@ -592,6 +979,147 @@ export type Database = {
         }
         Relationships: []
       }
+      intervention_outcomes: {
+        Row: {
+          command: string | null
+          correction_occurred: boolean
+          created_at: string
+          id: string
+          intervention: string
+          proof_quality: number | null
+          proof_submitted: boolean
+          started: boolean
+          state_at_selection: string | null
+          time_to_proof_ms: number | null
+          updated_at: string
+          user_id: string
+          user_rating: number | null
+        }
+        Insert: {
+          command?: string | null
+          correction_occurred?: boolean
+          created_at?: string
+          id?: string
+          intervention: string
+          proof_quality?: number | null
+          proof_submitted?: boolean
+          started?: boolean
+          state_at_selection?: string | null
+          time_to_proof_ms?: number | null
+          updated_at?: string
+          user_id: string
+          user_rating?: number | null
+        }
+        Update: {
+          command?: string | null
+          correction_occurred?: boolean
+          created_at?: string
+          id?: string
+          intervention?: string
+          proof_quality?: number | null
+          proof_submitted?: boolean
+          started?: boolean
+          state_at_selection?: string | null
+          time_to_proof_ms?: number | null
+          updated_at?: string
+          user_id?: string
+          user_rating?: number | null
+        }
+        Relationships: []
+      }
+      learner_memory_items: {
+        Row: {
+          confidence: number
+          created_at: string
+          domain: string | null
+          evidence_count: number
+          expires_at: string | null
+          id: string
+          kind: string
+          reason: string | null
+          source_ref: string | null
+          source_type: string | null
+          statement: string
+          status: string
+          updated_at: string
+          user_correction: string | null
+          user_id: string
+        }
+        Insert: {
+          confidence?: number
+          created_at?: string
+          domain?: string | null
+          evidence_count?: number
+          expires_at?: string | null
+          id?: string
+          kind: string
+          reason?: string | null
+          source_ref?: string | null
+          source_type?: string | null
+          statement: string
+          status?: string
+          updated_at?: string
+          user_correction?: string | null
+          user_id: string
+        }
+        Update: {
+          confidence?: number
+          created_at?: string
+          domain?: string | null
+          evidence_count?: number
+          expires_at?: string | null
+          id?: string
+          kind?: string
+          reason?: string | null
+          source_ref?: string | null
+          source_type?: string | null
+          statement?: string
+          status?: string
+          updated_at?: string
+          user_correction?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      learner_observations: {
+        Row: {
+          created_at: string
+          dimension: string
+          domain: string
+          evidence_count: number
+          id: string
+          last_evidence_at: string | null
+          last_observation_source: string | null
+          state: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          dimension: string
+          domain: string
+          evidence_count?: number
+          id?: string
+          last_evidence_at?: string | null
+          last_observation_source?: string | null
+          state?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          dimension?: string
+          domain?: string
+          evidence_count?: number
+          id?: string
+          last_evidence_at?: string | null
+          last_observation_source?: string | null
+          state?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       momentum_state: {
         Row: {
           avg_quality: number | null
@@ -654,42 +1182,51 @@ export type Database = {
       }
       notification_log: {
         Row: {
+          acknowledged_at: string | null
           created_at: string
           dedup_key: string
           delivered: number | null
           delivery_status: string
+          escalation_count: number
           failure_reason: string | null
           id: string
           kind: string
           last_attempt_at: string | null
+          last_escalation_at: string | null
           payload: Json
           sent_at: string
           total_targets: number | null
           user_id: string
         }
         Insert: {
+          acknowledged_at?: string | null
           created_at?: string
           dedup_key: string
           delivered?: number | null
           delivery_status?: string
+          escalation_count?: number
           failure_reason?: string | null
           id?: string
           kind: string
           last_attempt_at?: string | null
+          last_escalation_at?: string | null
           payload?: Json
           sent_at?: string
           total_targets?: number | null
           user_id: string
         }
         Update: {
+          acknowledged_at?: string | null
           created_at?: string
           dedup_key?: string
           delivered?: number | null
           delivery_status?: string
+          escalation_count?: number
           failure_reason?: string | null
           id?: string
           kind?: string
           last_attempt_at?: string | null
+          last_escalation_at?: string | null
           payload?: Json
           sent_at?: string
           total_targets?: number | null
@@ -699,6 +1236,11 @@ export type Database = {
       }
       notification_preferences: {
         Row: {
+          audit_alert_emails: boolean
+          audit_alert_escalation_hours: number
+          audit_alert_escalation_max: number
+          audit_alert_escalation_tamper_only: boolean
+          audit_alerts: boolean
           coach_prompt: boolean
           created_at: string
           depth_nudge: boolean
@@ -713,6 +1255,11 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          audit_alert_emails?: boolean
+          audit_alert_escalation_hours?: number
+          audit_alert_escalation_max?: number
+          audit_alert_escalation_tamper_only?: boolean
+          audit_alerts?: boolean
           coach_prompt?: boolean
           created_at?: string
           depth_nudge?: boolean
@@ -727,6 +1274,11 @@ export type Database = {
           user_id: string
         }
         Update: {
+          audit_alert_emails?: boolean
+          audit_alert_escalation_hours?: number
+          audit_alert_escalation_max?: number
+          audit_alert_escalation_tamper_only?: boolean
+          audit_alerts?: boolean
           coach_prompt?: boolean
           created_at?: string
           depth_nudge?: boolean
@@ -813,30 +1365,24 @@ export type Database = {
       }
       profiles: {
         Row: {
-          access_level: string
           created_at: string
           email: string | null
           full_name: string | null
           id: string
-          stripe_customer_id: string | null
           updated_at: string
         }
         Insert: {
-          access_level?: string
           created_at?: string
           email?: string | null
           full_name?: string | null
           id: string
-          stripe_customer_id?: string | null
           updated_at?: string
         }
         Update: {
-          access_level?: string
           created_at?: string
           email?: string | null
           full_name?: string | null
           id?: string
-          stripe_customer_id?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -851,6 +1397,7 @@ export type Database = {
           attachment_url: string | null
           content: string | null
           content_hash: string | null
+          corrects_proof_artifact_id: string | null
           created_at: string
           domain: string
           evidence_strength: string | null
@@ -874,6 +1421,7 @@ export type Database = {
           attachment_url?: string | null
           content?: string | null
           content_hash?: string | null
+          corrects_proof_artifact_id?: string | null
           created_at?: string
           domain: string
           evidence_strength?: string | null
@@ -897,6 +1445,7 @@ export type Database = {
           attachment_url?: string | null
           content?: string | null
           content_hash?: string | null
+          corrects_proof_artifact_id?: string | null
           created_at?: string
           domain?: string
           evidence_strength?: string | null
@@ -911,10 +1460,20 @@ export type Database = {
           transfer_flag?: boolean
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "proof_artifacts_corrects_proof_artifact_id_fkey"
+            columns: ["corrects_proof_artifact_id"]
+            isOneToOne: false
+            referencedRelation: "proof_artifacts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       proof_commitments: {
         Row: {
+          assistance_boundary: string | null
+          blocked_actions: string[] | null
           coach_interaction_id: string | null
           completed_at: string | null
           completion_reflection: string | null
@@ -927,11 +1486,14 @@ export type Database = {
           mode: string | null
           proof_artifact_id: string | null
           required_artifact: string | null
+          restriction_evidence: string[] | null
           status: string
           title: string
           user_id: string
         }
         Insert: {
+          assistance_boundary?: string | null
+          blocked_actions?: string[] | null
           coach_interaction_id?: string | null
           completed_at?: string | null
           completion_reflection?: string | null
@@ -944,11 +1506,14 @@ export type Database = {
           mode?: string | null
           proof_artifact_id?: string | null
           required_artifact?: string | null
+          restriction_evidence?: string[] | null
           status?: string
           title: string
           user_id: string
         }
         Update: {
+          assistance_boundary?: string | null
+          blocked_actions?: string[] | null
           coach_interaction_id?: string | null
           completed_at?: string | null
           completion_reflection?: string | null
@@ -961,6 +1526,7 @@ export type Database = {
           mode?: string | null
           proof_artifact_id?: string | null
           required_artifact?: string | null
+          restriction_evidence?: string[] | null
           status?: string
           title?: string
           user_id?: string
@@ -1437,6 +2003,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      acknowledge_audit_alert: { Args: { _alert_id: string }; Returns: string }
       cle_base_xp: { Args: { tier: number }; Returns: number }
       cle_canon_domain: { Args: { d: string }; Returns: string }
       cle_classify_tier: {
@@ -1472,6 +2039,38 @@ export type Database = {
         Args: { payload: Json; queue_name: string }
         Returns: number
       }
+      evidence_version_canonical: {
+        Args: {
+          p_chain_seq: number
+          p_operation: string
+          p_prev_hash: string
+          p_row_id: string
+          p_snapshot: Json
+          p_source_table: string
+          p_user_id: string
+          p_version: number
+        }
+        Returns: string
+      }
+      evidence_version_snapshot: { Args: { payload: Json }; Returns: Json }
+      get_audit_receipt: {
+        Args: { p_token: string }
+        Returns: {
+          build_ref: string
+          chain_verified: boolean
+          created_at: string
+          event_count: number
+          exported_at: string
+          first_event_at: string
+          last_event_at: string
+          root_hash: string
+          signature: string
+          signature_key_id: string
+          signed_at: string
+          source_digest: string
+          token: string
+        }[]
+      }
       has_active_subscription: {
         Args: { check_env?: string; user_uuid: string }
         Returns: boolean
@@ -1491,6 +2090,10 @@ export type Database = {
           source_queue: string
         }
         Returns: number
+      }
+      observation_state_next: {
+        Args: { current_state: string }
+        Returns: string
       }
       read_email_batch: {
         Args: { batch_size: number; queue_name: string; vt: number }
@@ -1518,12 +2121,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1547,11 +2150,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1572,11 +2175,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1597,11 +2200,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1614,11 +2217,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
