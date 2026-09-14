@@ -1,3 +1,4 @@
+import { canPurchaseInCurrentRuntime } from "@/lib/mobile/purchases";
 import { useEffect, useMemo, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,10 @@ interface Props extends ProductMatchingInput {}
  * Stays silent when behavioural evidence is too thin.
  */
 export function ProductMatchPanel(props: Props) {
+  return canPurchaseInCurrentRuntime() ? <WebProductMatchPanel {...props} /> : null;
+}
+
+function WebProductMatchPanel(props: Props) {
   const result = useMemo(() => buildProductMatchingResult(props), [props]);
   const primary = result.recommendedMatches[0] ?? null;
   const [dismissed, setDismissed] = useState(false);

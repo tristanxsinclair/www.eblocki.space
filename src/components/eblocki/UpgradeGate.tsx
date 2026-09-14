@@ -1,3 +1,4 @@
+import { canPurchaseInCurrentRuntime } from "@/lib/mobile/purchases";
 import { type ReactNode } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,10 @@ interface UpgradeGateProps {
 export function UpgradeGate({ feature, accessLevel, children, className }: UpgradeGateProps) {
   if (hasFeature(accessLevel, feature)) {
     return <>{children}</>;
+  }
+
+  if (!canPurchaseInCurrentRuntime()) {
+    return <Card className={cn("panel p-5", className)}>This feature is not included in your current access level.</Card>;
   }
 
   return (

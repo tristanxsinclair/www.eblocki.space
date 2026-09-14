@@ -1,0 +1,1172 @@
+.agents/skills/supabase/SKILL.md:93:**Version check and upgrade:** Run `supabase --version` to check. For CLI changelogs and version-specific features, consult the [CLI documentation](https://supabase.com/docs/reference/cli/introduction) or [GitHub releases](https://github.com/supabase/cli/releases).
+.env.example:10:# Stripe (public test key only)
+.env.example:13:# Stripe edge-function guardrails (server/test tooling ONLY — never use VITE_ for these)
+.env.example:16:STRIPE_SANDBOX_API_KEY="your-sandbox-stripe-or-connection-key"
+.env.example:17:STRIPE_LIVE_API_KEY="your-live-stripe-or-connection-key"
+.github/workflows/ci.yml:22:      - name: Checkout
+.github/workflows/ci.yml:23:        uses: actions/checkout@v4
+.github/workflows/datadog-synthetics.yml:30:    - uses: actions/checkout@v4
+.github/workflows/deploy-pages.yml:23:      - name: Checkout
+.github/workflows/deploy-pages.yml:24:        uses: actions/checkout@v4
+.github/workflows/e2e-system-forge.yml:16:      - name: Checkout
+.github/workflows/e2e-system-forge.yml:17:        uses: actions/checkout@v4
+.github/workflows/eblocki-verify.yml:15:      - name: Checkout
+.github/workflows/eblocki-verify.yml:16:        uses: actions/checkout@v4
+.lovable/plan.md:22:| P1-PRICING-SOT still NEEDS MANUAL DECISION | COMPLIANT | Not started, correctly gated on Tristan input. |
+.lovable/plan.md:39:- P1-PRICING-SOT blocked (Tristan decision required).
+.lovable/plan.md:41:- P1-PAY-ENV verification requires a deployed live Stripe environment to falsify — partially blocked.
+.lovable/plan.md:48:1. **Active Stripe subscription is never cancelled.** The function deletes the `subscriptions` row via `auth.users` `ON DELETE CASCADE`, but does **not** call `stripe.subscriptions.cancel()` for any active subscription. Result: a user who deletes their account can continue to be billed by Stripe with no in-app record. This is a live commercial/trust defect and the strongest reason to run this WP now.
+.lovable/plan.md:63:- `supabase/functions/delete-account/index.ts` — cancel active Stripe subscription first; paginate storage purge; drop the manual table loop and rely on CASCADE; keep verbose logging.
+.lovable/plan.md:70:- No changes to Stripe pricing, product, entitlement, Founder access, or webhook logic.
+.lovable/plan.md:77:- `PAYMENTS_SANDBOX_STRIPE_SECRET_KEY` / `PAYMENTS_LIVE_STRIPE_SECRET_KEY` are already available to edge functions (used by `create-checkout` / `payments-webhook`).
+.lovable/plan.md:78:- `createStripeClient(env)` already exists in `supabase/functions/_shared/stripe.ts`.
+.lovable/plan.md:83:   - Before deleting the auth user, queries `subscriptions` for the user's active rows (`status in ('active','trialing','past_due')` and `stripe_subscription_id` not starting with `onetime_`) grouped by `environment`, and calls `stripe.subscriptions.cancel(id)` on each (using `createStripeClient(env)` per row's environment). One-time (`onetime_`) rows are skipped — nothing to cancel.
+.lovable/plan.md:97:To validate live Stripe cancellation end-to-end, a follow-up manual test with a disposable Stripe test-mode account is required (create test subscription → delete account → verify subscription cancelled in Stripe test dashboard). Recorded as `WP-004-EXTERNAL` and left BLOCKED — EXTERNAL ACCESS REQUIRED, same pattern as WP-001.
+.lovable/plan.md:105:Next executable strict WP: **P1-PAY-ENV** verification (assert `PaymentTestModeBanner` never renders when `getStripeEnvironment() === 'live'` and `create-checkout` refuses cross-env price mismatches). P1-PRICING-SOT remains blocked until Tristan supplies public prices, Founder terms, refund rules.
+README.md:21:Check-in → Mode Detection → State Diagnosis → Game Master Directive → Proof Contract → Proof Artifact → Evidence Score → Feedback → Next Upgrade
+README.md:97:4. HD/Elite Upgrade
+README.md:150:| 9–10 | Elite | Artifact, application, feedback, correction, and next upgrade |
+bun.lock:51:        "@stripe/react-stripe-js": "6.2.0",
+bun.lock:52:        "@stripe/stripe-js": "9.2.0",
+bun.lock:314:    "@radix-ui/react-dialog": ["@radix-ui/react-dialog@1.1.14", "", { "dependencies": { "@radix-ui/primitive": "1.1.2", "@radix-ui/react-compose-refs": "1.1.2", "@radix-ui/react-context": "1.1.2", "@radix-ui/react-dismissable-layer": "1.1.10", "@radix-ui/react-focus-guards": "1.1.2", "@radix-ui/react-focus-scope": "1.1.7", "@radix-ui/react-id": "1.1.1", "@radix-ui/react-portal": "1.1.9", "@radix-ui/react-presence": "1.1.4", "@radix-ui/react-primitive": "2.1.3", "@radix-ui/react-slot": "1.2.3", "@radix-ui/react-use-controllable-state": "1.2.2", "aria-hidden": "^1.2.4", "react-remove-scroll": "^2.6.3" }, "peerDependencies": { "@types/react": "*", "@types/react-dom": "*", "react": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc", "react-dom": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc" } }, "sha512-+CpweKjqpzTmwRwcYECQcNYbI8V9VSQt0SNFKeEBLgfucbsLssU6Ppq7wUdNXEGb573bMjFhVjKVll8rmV6zMw=="],
+bun.lock:326:    "@radix-ui/react-hover-card": ["@radix-ui/react-hover-card@1.1.14", "", { "dependencies": { "@radix-ui/primitive": "1.1.2", "@radix-ui/react-compose-refs": "1.1.2", "@radix-ui/react-context": "1.1.2", "@radix-ui/react-dismissable-layer": "1.1.10", "@radix-ui/react-popper": "1.2.7", "@radix-ui/react-portal": "1.1.9", "@radix-ui/react-presence": "1.1.4", "@radix-ui/react-primitive": "2.1.3", "@radix-ui/react-use-controllable-state": "1.2.2" }, "peerDependencies": { "@types/react": "*", "@types/react-dom": "*", "react": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc", "react-dom": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc" } }, "sha512-CPYZ24Mhirm+g6D8jArmLzjYu4Eyg3TTUHswR26QgzXBHBe64BO/RHOJKzmF/Dxb4y4f9PKyJdwm/O/AhNkb+Q=="],
+bun.lock:332:    "@radix-ui/react-menu": ["@radix-ui/react-menu@2.1.15", "", { "dependencies": { "@radix-ui/primitive": "1.1.2", "@radix-ui/react-collection": "1.1.7", "@radix-ui/react-compose-refs": "1.1.2", "@radix-ui/react-context": "1.1.2", "@radix-ui/react-direction": "1.1.1", "@radix-ui/react-dismissable-layer": "1.1.10", "@radix-ui/react-focus-guards": "1.1.2", "@radix-ui/react-focus-scope": "1.1.7", "@radix-ui/react-id": "1.1.1", "@radix-ui/react-popper": "1.2.7", "@radix-ui/react-portal": "1.1.9", "@radix-ui/react-presence": "1.1.4", "@radix-ui/react-primitive": "2.1.3", "@radix-ui/react-roving-focus": "1.1.10", "@radix-ui/react-slot": "1.2.3", "@radix-ui/react-use-callback-ref": "1.1.1", "aria-hidden": "^1.2.4", "react-remove-scroll": "^2.6.3" }, "peerDependencies": { "@types/react": "*", "@types/react-dom": "*", "react": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc", "react-dom": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc" } }, "sha512-tVlmA3Vb9n8SZSd+YSbuFR66l87Wiy4du+YE+0hzKQEANA+7cWKH1WgqcEX4pXqxUFQKrWQGHdvEfw00TjFiew=="],
+bun.lock:338:    "@radix-ui/react-popover": ["@radix-ui/react-popover@1.1.14", "", { "dependencies": { "@radix-ui/primitive": "1.1.2", "@radix-ui/react-compose-refs": "1.1.2", "@radix-ui/react-context": "1.1.2", "@radix-ui/react-dismissable-layer": "1.1.10", "@radix-ui/react-focus-guards": "1.1.2", "@radix-ui/react-focus-scope": "1.1.7", "@radix-ui/react-id": "1.1.1", "@radix-ui/react-popper": "1.2.7", "@radix-ui/react-portal": "1.1.9", "@radix-ui/react-presence": "1.1.4", "@radix-ui/react-primitive": "2.1.3", "@radix-ui/react-slot": "1.2.3", "@radix-ui/react-use-controllable-state": "1.2.2", "aria-hidden": "^1.2.4", "react-remove-scroll": "^2.6.3" }, "peerDependencies": { "@types/react": "*", "@types/react-dom": "*", "react": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc", "react-dom": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc" } }, "sha512-ODz16+1iIbGUfFEfKx2HTPKizg2MN39uIOV8MXeHnmdd3i/N9Wt7vU46wbHsqA0xoaQyXVcs0KIlBdOA2Y95bw=="],
+bun.lock:342:    "@radix-ui/react-portal": ["@radix-ui/react-portal@1.1.9", "", { "dependencies": { "@radix-ui/react-primitive": "2.1.3", "@radix-ui/react-use-layout-effect": "1.1.1" }, "peerDependencies": { "@types/react": "*", "@types/react-dom": "*", "react": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc", "react-dom": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc" } }, "sha512-bpIxvq03if6UNwXZ+HTK71JLh4APvnXntDc6XOX8UVq4XQOVl7lwok0AvIl+b8zgCw3fSaVTZMpAPPagXbKmHQ=="],
+bun.lock:356:    "@radix-ui/react-select": ["@radix-ui/react-select@2.2.5", "", { "dependencies": { "@radix-ui/number": "1.1.1", "@radix-ui/primitive": "1.1.2", "@radix-ui/react-collection": "1.1.7", "@radix-ui/react-compose-refs": "1.1.2", "@radix-ui/react-context": "1.1.2", "@radix-ui/react-direction": "1.1.1", "@radix-ui/react-dismissable-layer": "1.1.10", "@radix-ui/react-focus-guards": "1.1.2", "@radix-ui/react-focus-scope": "1.1.7", "@radix-ui/react-id": "1.1.1", "@radix-ui/react-popper": "1.2.7", "@radix-ui/react-portal": "1.1.9", "@radix-ui/react-primitive": "2.1.3", "@radix-ui/react-slot": "1.2.3", "@radix-ui/react-use-callback-ref": "1.1.1", "@radix-ui/react-use-controllable-state": "1.2.2", "@radix-ui/react-use-layout-effect": "1.1.1", "@radix-ui/react-use-previous": "1.1.1", "@radix-ui/react-visually-hidden": "1.2.3", "aria-hidden": "^1.2.4", "react-remove-scroll": "^2.6.3" }, "peerDependencies": { "@types/react": "*", "@types/react-dom": "*", "react": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc", "react-dom": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc" } }, "sha512-HnMTdXEVuuyzx63ME0ut4+sEMYW6oouHWNGUZc7ddvUWIcfCva/AMoqEW/3wnEllriMWBa0RHspCYnfCWJQYmA=="],
+bun.lock:368:    "@radix-ui/react-toast": ["@radix-ui/react-toast@1.2.14", "", { "dependencies": { "@radix-ui/primitive": "1.1.2", "@radix-ui/react-collection": "1.1.7", "@radix-ui/react-compose-refs": "1.1.2", "@radix-ui/react-context": "1.1.2", "@radix-ui/react-dismissable-layer": "1.1.10", "@radix-ui/react-portal": "1.1.9", "@radix-ui/react-presence": "1.1.4", "@radix-ui/react-primitive": "2.1.3", "@radix-ui/react-use-callback-ref": "1.1.1", "@radix-ui/react-use-controllable-state": "1.2.2", "@radix-ui/react-use-layout-effect": "1.1.1", "@radix-ui/react-visually-hidden": "1.2.3" }, "peerDependencies": { "@types/react": "*", "@types/react-dom": "*", "react": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc", "react-dom": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc" } }, "sha512-nAP5FBxBJGQ/YfUB+r+O6USFVkWq3gAInkxyEnmvEV5jtSbfDhfa4hwX8CraCnbjMLsE7XSf/K75l9xXY7joWg=="],
+bun.lock:374:    "@radix-ui/react-tooltip": ["@radix-ui/react-tooltip@1.2.7", "", { "dependencies": { "@radix-ui/primitive": "1.1.2", "@radix-ui/react-compose-refs": "1.1.2", "@radix-ui/react-context": "1.1.2", "@radix-ui/react-dismissable-layer": "1.1.10", "@radix-ui/react-id": "1.1.1", "@radix-ui/react-popper": "1.2.7", "@radix-ui/react-portal": "1.1.9", "@radix-ui/react-presence": "1.1.4", "@radix-ui/react-primitive": "2.1.3", "@radix-ui/react-slot": "1.2.3", "@radix-ui/react-use-controllable-state": "1.2.2", "@radix-ui/react-visually-hidden": "1.2.3" }, "peerDependencies": { "@types/react": "*", "@types/react-dom": "*", "react": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc", "react-dom": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc" } }, "sha512-Ap+fNYwKTYJ9pzqW+Xe2HtMRbQ/EeWkj2qykZ6SuEV4iS/o1bZI5ssJbk4D2r8XuDuOBVz/tIx2JObtuqU+5Zw=="],
+bun.lock:452:    "@stripe/react-stripe-js": ["@stripe/react-stripe-js@6.2.0", "https://europe-west1-npm.pkg.dev/lovable-core-prod/sandbox-npm-cache/@stripe/react-stripe-js/-/react-stripe-js-6.2.0.tgz", { "dependencies": { "prop-types": "^15.7.2" }, "peerDependencies": { "@stripe/stripe-js": ">=9.2.0 <10.0.0", "react": ">=16.8.0 <20.0.0", "react-dom": ">=16.8.0 <20.0.0" } }, "sha512-GSCErjljZEQv9LaxP30xGOwstcMyyUzb5JyihXwvjOU95yrfhbiPG4K2KkwxYxn+WY0/AyHsRhPPoGRw7urBzg=="],
+bun.lock:454:    "@stripe/stripe-js": ["@stripe/stripe-js@9.2.0", "https://europe-west1-npm.pkg.dev/lovable-core-prod/sandbox-npm-cache/@stripe/stripe-js/-/stripe-js-9.2.0.tgz", {}, "sha512-YSzLC0t6VS9MDdPTynSMqU8IxrItFUjkDORALFT6sSMR/XZ5Vgm3RDp/Gk7z727MC4A9s4MFVel0gF0c7+kdrg=="],
+docs/FUTURE_SCALING.md:11:- Use the Stripe (web) + StoreKit 2 (iOS) + Play Billing (Android)
+docs/FUTURE_SCALING.md:19:## AI coaching upgrades
+docs/GOOGLE_ADS_LAUNCH.md:4:Drive qualified signups from Google Search → `/pricing` and `/` → Pro conversion.
+docs/GOOGLE_ADS_LAUNCH.md:9:- `pricing_view` — visits `/pricing`
+docs/GOOGLE_ADS_LAUNCH.md:10:- `checkout_started` — opens Stripe embedded checkout
+docs/GOOGLE_ADS_LAUNCH.md:11:- `checkout_completed` — subscription row `active` for user
+docs/GOOGLE_ADS_LAUNCH.md:14:Primary conversion for bidding: `checkout_completed`.
+docs/GOOGLE_ADS_LAUNCH.md:22:| Alternatives to Notion/Todoist/Habitica for students | `/pricing` |
+docs/GOOGLE_ADS_LAUNCH.md:60:- Bid optimisation only after 30 `checkout_completed` events land.
+docs/GOOGLE_ADS_LAUNCH.md:68:At AUD $11.99/mo, $1,000/week ≈ 84 net-new Pro subscribers. At an optimistic 3% landing→paid conversion rate, that requires ~2,800 relevant clicks/week — likely $500–$1,500 AUD ad spend depending on CPC. Product is ready; volume is a paid acquisition question.
+docs/LIFE_GAME_INTEGRATION_MASTER_PLAN.md:256:and next-upgrade bodies. Duplicate secondary records select the newest row and never sum XP.
+docs/LIFE_GAME_INTEGRATION_MASTER_PLAN.md:699:- forced dependency upgrades;
+docs/PRODUCT_SPEC.md:37:- Provider: Stripe (embedded checkout, full compliance handling).
+docs/PRODUCT_SPEC.md:40:- Cancellation: Anytime via Stripe Billing Portal. Access continues until end of period.
+docs/PRODUCT_SPEC.md:62:- Pricing page (mobile 375px + desktop)
+docs/RELEASE_CHECKLIST.md:43:- prefer normal non-breaking package upgrades
+docs/RELEASE_CHECKLIST.md:45:- if a vulnerability is inherited from tooling such as Vite or Vitest and a safe upgrade is not available, document the advisory and keep the audit visible in CI
+docs/eblocki-proof-check-local.md:16:If dependencies are not already present in this checkout:
+docs/eblocki-proof-check-local.md:115:- `get_proof_standard` should include `standard_key`, `required_evidence`, `missing_standard`, `elite_version`, and `next_upgrade`.
+docs/release/2026-09-05-lovable-august-recovery.md:14:- **Personalised quest engine** — daily objectives derived from the operator's actual record, including resistance band calibration, correction obligations, next-upgrade execution, neglected-domain revival, and pressure escalation.
+docs/release/GAME_FOUND_01_IMPLEMENTATION_EVIDENCE.md:84:- Native Capacitor projects remain absent from this checkout.
+docs/release/LIFE_GAME_V1_IMPLEMENTATION_EVIDENCE.md:19:- no migration, generated Supabase type edit, new scoring engine, new quest database, or dependency upgrade was introduced.
+docs/release/LIFE_GAME_V1_IMPLEMENTATION_EVIDENCE.md:400:The report includes transitive findings involving `@hono/node-server`, `brace-expansion`, `dompurify`, `esbuild`, `fast-uri`, `postcss`, `react-router`, and `tar`. The Vite/esbuild and React Router remediation paths propose breaking major upgrades. No `npm audit fix`, forced update, or dependency change was run.
+docs/release/LIFE_GAME_V1_IMPLEMENTATION_EVIDENCE.md:410:Result: command completed. Installed Capacitor dependencies resolve to 8.4.1 while 8.4.2 is available. This checkout has no `ios/` or `android/` native project directory, so native sync/build and generated native diff review were not applicable.
+docs/release/LIFE_GAME_V1_IMPLEMENTATION_EVIDENCE.md:448:- Native iOS/Android projects are absent from this checkout, so native app verification is unclaimed.
+docs/release/build-control-flow-audit.md:12:6. No agent invents pricing, Founder terms, refund rules, schema, or Stripe IDs.
+docs/release/build-control-flow-audit.md:38:- Non-scope respected: PASS. No proof/scoring/Stripe/schema changes.
+docs/release/build-control-flow-audit.md:58:- Blocked items handled correctly: PASS. P1-PRICING-SOT explicitly kept in NEEDS MANUAL DECISION.
+docs/release/build-control-flow-audit.md:66:| No fabricated Stripe / pricing / Founder data | PASS |
+docs/release/build-control-flow-audit.md:85:4. Do not begin P1-PRICING-SOT under any circumstance until Tristan supplies public prices, Founder terms, and refund rules.
+docs/release/commercial-readiness-checklist.md:13:- [ ] `AccessLevel` is read from a trusted source (Stripe webhook / profile flag).
+docs/release/eblocki-repository-reconciliation-product-verdict.md:18:  - trust/commercial: `src/pages/Pricing.tsx`, `src/components/eblocki/UpgradeCard.tsx`, `BillingCard.tsx`, `DeleteAccountDialog.tsx`
+docs/release/eblocki-repository-reconciliation-product-verdict.md:19:  - Stripe/Supabase functions: `create-checkout`, `create-portal-session`, `payments-webhook`, `export-data`, `delete-account`
+docs/release/eblocki-repository-reconciliation-product-verdict.md:24:- No direct access to production Supabase dashboard data, Stripe dashboard, PostHog analytics, or Datadog run details.
+docs/release/eblocki-repository-reconciliation-product-verdict.md:84:1. `src/components/eblocki/UpgradeCard.tsx` and `src/pages/Pricing.tsx` disagree on pricing numbers (Pro/Founder values differ) -> pricing source-of-truth drift is real.
+docs/release/eblocki-repository-reconciliation-product-verdict.md:140:- Pricing numbers not unified across surfaces (commercial truth drift).
+docs/release/eblocki-repository-reconciliation-product-verdict.md:150:- Account controls include export/delete/billing portal pathways.
+docs/release/eblocki-repository-reconciliation-product-verdict.md:185:- Checkout, portal, subscription tracking, and founder pathway are implemented.
+docs/release/eblocki-repository-reconciliation-product-verdict.md:189:- Pricing inconsistency across UI surfaces (critical conversion/trust issue).
+docs/release/eblocki-repository-reconciliation-product-verdict.md:214:| Overall product | 62/100 | Core loop exists; CI/deploy green; still blocked by trust/commercial inconsistencies | Pricing + export truth drift | Real usage outcomes + corrected pricing/export alignment |
+docs/release/eblocki-repository-reconciliation-product-verdict.md:224:| Monetisation readiness | 5/10 | Stripe flow exists | Pricing inconsistency + manual founder path | Verified checkout/portal conversion metrics |
+docs/release/eblocki-repository-reconciliation-product-verdict.md:242:11. Billing portal integration exists.  
+docs/release/eblocki-repository-reconciliation-product-verdict.md:243:12. Checkout return polling handles webhook delay.  
+docs/release/eblocki-repository-reconciliation-product-verdict.md:264:| 1 | Pricing values inconsistent across UI (`Pricing` vs `UpgradeCard`) | P0 | VERIFIED | Conversion + trust risk |
+docs/release/eblocki-repository-reconciliation-product-verdict.md:290:| 27 | Pricing/Founder policy depends on manual decisions still open | P1 | VERIFIED | Revenue risk |
+docs/release/eblocki-repository-reconciliation-product-verdict.md:291:| 28 | WP-004 external Stripe cancellation verification still blocked | P1 | VERIFIED | Billing trust closure pending |
+docs/release/eblocki-repository-reconciliation-product-verdict.md:294:| 31 | No direct production Stripe reconciliation check in this pass | P2 | BLOCKED | Access required |
+docs/release/eblocki-repository-reconciliation-product-verdict.md:310:| 47 | No single-source pricing constants used across all pricing UI surfaces | P1 | VERIFIED | Repeat drift risk |
+docs/release/eblocki-repository-reconciliation-product-verdict.md:319:1. “Pricing is consistent across product” -> **contradicted by evidence**.  
+docs/release/eblocki-repository-reconciliation-product-verdict.md:342:  2. pricing/value mismatch confusion.
+docs/release/eblocki-repository-reconciliation-product-verdict.md:355:| 1 | Unify pricing constants across `Pricing`, `UpgradeCard`, checkout copy | 5 | 1 | 5 | 1 |
+docs/release/eblocki-repository-reconciliation-product-verdict.md:359:| 5 | Execute WP-004 external Stripe cancellation verification | 5 | 2 | 4 | 2 |
+docs/release/eblocki-repository-reconciliation-product-verdict.md:362:| 8 | Add CI check to fail if pricing constants diverge from source-of-truth file | 4 | 2 | 4 | 2 |
+docs/release/eblocki-repository-reconciliation-product-verdict.md:376:| 22 | Add runbook for Stripe/Supabase incident handling | 3 | 2 | 3 | 2 |
+docs/release/eblocki-repository-reconciliation-product-verdict.md:387:- Dependencies: access to Supabase/Stripe test verification.
+docs/release/eblocki-repository-reconciliation-product-verdict.md:390:- Proof required: export sample, Stripe cancellation audit artifact.
+docs/release/eblocki-repository-reconciliation-product-verdict.md:394:- Dependencies: pricing decisions from owner.
+docs/release/eblocki-repository-reconciliation-product-verdict.md:395:- Acceptance: single pricing SOT used across all product surfaces.
+docs/release/eblocki-repository-reconciliation-product-verdict.md:397:- Proof required: screenshot + test assertions for all pricing surfaces.
+docs/release/eblocki-repository-reconciliation-product-verdict.md:422:- Dependencies: stable pricing SOT and retention baseline.
+docs/release/eblocki-repository-reconciliation-product-verdict.md:425:- Proof required: Stripe + analytics reconciliation artifact.
+docs/release/eblocki-repository-reconciliation-product-verdict.md:438:- Remove conflicting pricing labels from any non-SOT component.
+docs/release/eblocki-repository-reconciliation-product-verdict.md:454:- Objective: verify that development, test, and production payment environments cannot be confused and that checkout, webhooks, billing portal, and entitlement handling use the intended environment.
+docs/release/eblocki-repository-reconciliation-product-verdict.md:456:  - `src/lib/stripe.ts`
+docs/release/eblocki-repository-reconciliation-product-verdict.md:458:  - `supabase/functions/create-checkout/index.ts`
+docs/release/eblocki-repository-reconciliation-product-verdict.md:460:  - `supabase/functions/create-portal-session/index.ts`
+docs/release/eblocki-repository-reconciliation-product-verdict.md:468:  2. environment guard tests for banner and checkout path,
+docs/release/eblocki-repository-reconciliation-product-verdict.md:473:  2. Checkout rejects env/price mismatches deterministically.
+docs/release/eblocki-repository-reconciliation-product-verdict.md:474:  3. Webhook and portal logic write/read the intended environment partition.
+docs/release/eblocki-repository-reconciliation-product-verdict.md:475:  4. No regression in billing portal/open flows.
+docs/release/eblocki-repository-reconciliation-product-verdict.md:479:### WP-005B — P1-PRICING-SOT CONSISTENCY LOCK
+docs/release/eblocki-repository-reconciliation-product-verdict.md:482:- Objective: lock all public pricing/terms surfaces to a single approved source of truth after owner decisions.
+docs/release/eblocki-repository-reconciliation-product-verdict.md:488:  5. Founder direct-purchase vs application model.
+docs/release/elite-current-work-package.md:4:- Master-plan sections: Trust/Reliability, Commercial integrity, Stripe environment separation
+docs/release/elite-current-work-package.md:5:- Supersedes WP-004 as the active current work package. WP-004 code remains verified; `WP-004-EXTERNAL` remains blocked on disposable Stripe test subscription access.
+docs/release/elite-current-work-package.md:20:Verify and harden Stripe environment separation so:
+docs/release/elite-current-work-package.md:23:- checkout, webhook, portal, return-page, and entitlement surfaces agree on the intended Stripe environment;
+docs/release/elite-current-work-package.md:24:- misconfiguration fails closed before checkout creation, portal creation, or entitlement mutation;
+docs/release/elite-current-work-package.md:25:- pricing, Founder terms, refunds, subscriptions schema, and product modules remain unchanged.
+docs/release/elite-current-work-package.md:29:- Checkout and portal functions trusted the client-supplied `environment`.
+docs/release/elite-current-work-package.md:31:- Checkout accepted any identifier-like lookup key before asking Stripe for a Price.
+docs/release/elite-current-work-package.md:33:- The checkout return page only polled subscription state, but displayed the full session id.
+docs/release/elite-current-work-package.md:36:| Environment | App URL | Supabase project | Stripe mode | Checkout function | Webhook endpoint | Portal function | Secret source | Status |
+docs/release/elite-current-work-package.md:38:| local | `http://127.0.0.1:8080` | `imeghpjrqlmifkltuqdx` from `supabase/config.toml` | Expected `sandbox` | `create-checkout` | `payments-webhook?env=sandbox` | `create-portal-session` | `.env.development` has public test token only; server payment secrets absent | Code/browser verified; payment execution blocked |
+docs/release/elite-current-work-package.md:41:| production | `https://www.eblocki.space` | `imeghpjrqlmifkltuqdx` inferred from repo config; dashboard not inspected | Expected `live` | `create-checkout` | `payments-webhook?env=live` | `create-portal-session` | Supabase function secrets/dashboard access required | BLOCKED — ACCESS REQUIRED |
+docs/release/elite-current-work-package.md:44:- Added a pure shared Stripe environment guard: `supabase/functions/_shared/stripe-config.ts`.
+docs/release/elite-current-work-package.md:46:  - `supabase/functions/_shared/stripe.ts`
+docs/release/elite-current-work-package.md:47:  - `supabase/functions/create-checkout/index.ts`
+docs/release/elite-current-work-package.md:48:  - `supabase/functions/create-portal-session/index.ts`
+docs/release/elite-current-work-package.md:50:  - `supabase/functions/delete-account/index.ts` for redacted Stripe-log output only.
+docs/release/elite-current-work-package.md:51:- Centralised client publishable-token interpretation in `src/lib/stripe.ts` and `PaymentTestModeBanner`.
+docs/release/elite-current-work-package.md:52:- Kept return-page authority read-only and redacted the displayed checkout reference.
+docs/release/elite-current-work-package.md:53:- Added deterministic tests in `src/lib/eblocki/__tests__/stripe-environment.test.ts`.
+docs/release/elite-current-work-package.md:55:- Captured unauthenticated pricing viewport evidence under `docs/release/evidence/wp-005a/`.
+docs/release/elite-current-work-package.md:58:No pricing changes. No Founder-term changes. No refund wording changes. No Stripe product creation. No schema or migration. No subscription table redesign. No Stripe charges. No broad analytics taxonomy. No PR #100 changes. No WP-005B pricing-source implementation.
+docs/release/elite-current-work-package.md:64:- `STRIPE_SANDBOX_API_KEY`
+docs/release/elite-current-work-package.md:65:- `STRIPE_LIVE_API_KEY`
+docs/release/elite-current-work-package.md:70:Missing values fail closed. Prefix checks reject obvious test/live key swaps when a Stripe-style key prefix is present. Lovable connection keys or other opaque keys cannot prove account ownership by prefix; dashboard verification remains required.
+docs/release/elite-current-work-package.md:73:- Checkout rejects:
+docs/release/elite-current-work-package.md:78:  - Stripe Prices whose `livemode` does not match the requested env.
+docs/release/elite-current-work-package.md:79:- Portal rejects:
+docs/release/elite-current-work-package.md:82:  - Stripe Customers whose `livemode` does not match the requested env.
+docs/release/elite-current-work-package.md:88:  - one-time checkout is not paid Founder access.
+docs/release/elite-current-work-package.md:89:- Checkout return still does not grant entitlement; webhook/database rows remain the authority.
+docs/release/elite-current-work-package.md:95:- `src/lib/stripe.ts`
+docs/release/elite-current-work-package.md:96:- `src/pages/CheckoutReturn.tsx`
+docs/release/elite-current-work-package.md:97:- `supabase/functions/_shared/stripe.ts`
+docs/release/elite-current-work-package.md:98:- `supabase/functions/_shared/stripe-config.ts` (new)
+docs/release/elite-current-work-package.md:99:- `supabase/functions/create-checkout/index.ts`
+docs/release/elite-current-work-package.md:100:- `supabase/functions/create-portal-session/index.ts`
+docs/release/elite-current-work-package.md:103:- `src/lib/eblocki/__tests__/stripe-environment.test.ts` (new)
+docs/release/elite-current-work-package.md:104:- `docs/release/evidence/wp-005a/pricing-payment-env-390.png` (new)
+docs/release/elite-current-work-package.md:105:- `docs/release/evidence/wp-005a/pricing-payment-env-1280.png` (new)
+docs/release/elite-current-work-package.md:111:- No raw Stripe secret/webhook key values committed.
+docs/release/elite-current-work-package.md:113:- Edge Function errors are redacted for Stripe keys, webhook secrets, common Stripe object IDs, and JWT-like strings.
+docs/release/elite-current-work-package.md:114:- Built client still contains the public Supabase anon JWT, which is expected public client configuration; scans found no Stripe secret prefixes, webhook secrets, service-role key names, or server payment secret variable names in `dist`.
+docs/release/elite-current-work-package.md:115:- Return page no longer displays the full checkout session id.
+docs/release/elite-current-work-package.md:120:- `npm run test -- src/lib/eblocki/__tests__/stripe-environment.test.ts` -> PASS, 12 tests.
+docs/release/elite-current-work-package.md:127:  `rg -a -o -n '(sk|rk)_(test|live)_[A-Za-z0-9]|whsec_[A-Za-z0-9]|SUPABASE_SERVICE_ROLE_KEY|STRIPE_(SANDBOX|LIVE)_API_KEY|PAYMENTS_(SANDBOX|LIVE)_WEBHOOK_SECRET|LOVABLE_API_KEY' dist` -> no matches, `rg_exit=1`.
+docs/release/elite-current-work-package.md:131:  `rg -n -S 'import\.meta\.env\.VITE_[A-Z0-9_]*(SERVICE_ROLE|WEBHOOK|SECRET|STRIPE_(SANDBOX|LIVE)|API_KEY|LOVABLE_API_KEY)' src supabase .github .env.example` -> no matches, `rg_exit=1`.
+docs/release/elite-current-work-package.md:132:- Browser pricing viewport QA at local test-mode public token:
+docs/release/elite-current-work-package.md:133:  - 390px: title `Pricing — Eblocki`, test-mode banner visible, no framework overlay, no horizontal overflow, Yearly toggle interaction worked.
+docs/release/elite-current-work-package.md:134:  - 1280px: title `Pricing — Eblocki`, test-mode banner visible, no framework overlay, no horizontal overflow, Yearly toggle interaction worked.
+docs/release/elite-current-work-package.md:136:    - `docs/release/evidence/wp-005a/pricing-payment-env-390.png`
+docs/release/elite-current-work-package.md:137:    - `docs/release/evidence/wp-005a/pricing-payment-env-1280.png`
+docs/release/elite-current-work-package.md:143:- `stripe` CLI absent.
+docs/release/elite-current-work-package.md:145:- no dashboard access to inspect Supabase function secrets, Stripe dashboard mode, webhook endpoints, Customer Portal settings, or actual Price/Product mapping.
+docs/release/elite-current-work-package.md:146:- no safe test checkout, webhook delivery, portal open, cancellation, or live/test dashboard reconciliation was executed.
+docs/release/elite-current-work-package.md:152:4. Execute a sandbox checkout for `pro_monthly` and confirm only a sandbox subscription row is written.
+docs/release/elite-current-work-package.md:154:6. Execute a failed/incomplete checkout and confirm no entitlement row is written.
+docs/release/elite-current-work-package.md:155:7. Open portal from a paid test user and confirm it uses the matching sandbox customer.
+docs/release/elite-current-work-package.md:156:8. Verify production function secrets and origins before enabling live checkout.
+docs/release/elite-current-work-package.md:167:1. Close WP-005A external verification with Stripe/Supabase dashboard access.
+docs/release/elite-current-work-package.md:168:2. WP-005B remains blocked until Tristan supplies final commercial pricing and terms decisions.
+docs/release/elite-master-execution-ledger.md:5:- Stack: React 18 + Vite + TS + React Router + Tailwind/shadcn + Supabase + PostHog + Capacitor + Stripe
+docs/release/elite-master-execution-ledger.md:7:- Current release gate: WP-005A (P1-PAY-ENV) code/test/build complete; Stripe/Supabase dashboard and safe payment-flow verification remain external-access gates
+docs/release/elite-master-execution-ledger.md:22:  - `WP-005A / P1-PAY-ENV` = PARTIALLY COMPLETE — code/test/build verified; external dashboard/payment-flow evidence still required (no pricing/term changes)
+docs/release/elite-master-execution-ledger.md:23:  - `WP-005B / P1-PRICING-SOT` = BLOCKED — MANUAL COMMERCIAL DECISION REQUIRED (Tristan-owned decisions)
+docs/release/elite-master-execution-ledger.md:84:| WP-005B / P1-PRICING-SOT | 1 | P0 | Pricing source of truth (Stripe + display) | `src/lib/stripe.ts`, Pricing, UpgradeCard | BLOCKED — MANUAL COMMERCIAL DECISION REQUIRED | Await Tristan decisions: Pro monthly, Pro annual, annual discount, Founder price/model, lifetime wording, refund wording |
+docs/release/elite-master-execution-ledger.md:85:| WP-005A / P1-PAY-ENV | 1 | P0 | Payment env verification (sandbox vs live surfacing + routing) | `PaymentTestModeBanner`, `stripe.ts`, `create-checkout`, `payments-webhook`, `create-portal-session`, `useSubscription` | PARTIALLY COMPLETE — CODE/TEST/BUILD VERIFIED; EXTERNAL ACCESS REQUIRED | Deploy/configure function secrets; verify Stripe dashboard mode, sandbox checkout, webhook, portal, and entitlement writes |
+docs/release/elite-master-execution-ledger.md:88:| P1-BILLING-PORTAL | 1 | P1 | Billing portal reachable from Settings | `BillingCard`, `create-portal-session` | VERIFIED COMPLETE (prior turn) | — |
+docs/release/elite-master-execution-ledger.md:90:| P1-ACCOUNT-DELETE | 1 | P1 | Account deletion | `delete-account`, `Settings.tsx`, `DeleteAccountDialog.tsx` | VERIFIED COMPLETE (2026-07-12, code) — external live-Stripe end-to-end BLOCKED | — |
+docs/release/elite-master-execution-ledger.md:91:| WP-004-EXTERNAL | 1 | P1 | Live Stripe cancellation E2E on delete | Stripe test-mode account | BLOCKED — EXTERNAL ACCESS REQUIRED | Provision disposable Stripe test-mode subscription and verify cancellation on account delete |
+docs/release/elite-master-execution-ledger.md:94:| P5-MONETISATION | 5 | P2 | Monetisation validation | — | NOT STARTED | Gated by P1-PRICING-SOT |
+docs/release/elite-master-execution-ledger.md:112:   **WP-005B / P1-PRICING-SOT** is blocked pending Tristan-approved public
+docs/release/elite-master-execution-ledger.md:117:   `codex/wp-005a-pay-env-verification`. External Stripe/Supabase dashboard,
+docs/release/elite-master-execution-ledger.md:118:   sandbox checkout, webhook, portal, and entitlement-write verification remain
+docs/release/elite-master-execution-ledger.md:141:- Correction data is `nextUpgrade`; it can be user-entered, scoring fallback,
+docs/release/elite-master-execution-ledger.md:258:- Prevent sandbox/test and live Stripe resources from being crossed accidentally.
+docs/release/elite-master-execution-ledger.md:259:- Make checkout, webhook, portal, return-page, and entitlement surfaces agree
+docs/release/elite-master-execution-ledger.md:261:- Keep pricing, Founder terms, refunds, schema, and product modules unchanged.
+docs/release/elite-master-execution-ledger.md:264:- Added the shared `supabase/functions/_shared/stripe-config.ts` guard for
+docs/release/elite-master-execution-ledger.md:266:  key-prefix mismatch detection, Stripe `livemode`, and redacted errors.
+docs/release/elite-master-execution-ledger.md:267:- Checkout, portal, and webhook functions now fail closed on environment,
+docs/release/elite-master-execution-ledger.md:268:  origin, lookup-key, and Stripe resource-mode mismatches.
+docs/release/elite-master-execution-ledger.md:269:- Checkout return remains non-authoritative and displays only a redacted
+docs/release/elite-master-execution-ledger.md:271:- `PaymentTestModeBanner` and `src/lib/stripe.ts` share the same client-side
+docs/release/elite-master-execution-ledger.md:277:- Stripe-environment tests -> PASS, 12 tests.
+docs/release/elite-master-execution-ledger.md:290:    upgrade.
+docs/release/elite-master-execution-ledger.md:291:- Pricing browser QA passed at 390 px and 1280 px with the test-mode banner,
+docs/release/elite-master-execution-ledger.md:294:  - `docs/release/evidence/wp-005a/pricing-payment-env-390.png`
+docs/release/elite-master-execution-ledger.md:295:  - `docs/release/evidence/wp-005a/pricing-payment-env-1280.png`
+docs/release/elite-master-execution-ledger.md:298:1. Verify Supabase function secrets and Stripe sandbox/live dashboard resources.
+docs/release/elite-master-execution-ledger.md:299:2. Execute a sandbox checkout and confirm the matching subscription write.
+docs/release/elite-master-execution-ledger.md:301:4. Verify failed checkout creates no entitlement.
+docs/release/elite-master-execution-ledger.md:302:5. Verify the portal opens the matching sandbox customer.
+docs/release/elite-master-execution-ledger.md:303:6. Verify production live configuration before enabling live checkout.
+docs/release/elite-master-execution-ledger.md:314:- Cancel any active Stripe subscription before deleting the auth user.
+docs/release/elite-master-execution-ledger.md:322:- `supabase/functions/delete-account/index.ts` never called `stripe.subscriptions.cancel`,
+docs/release/elite-master-execution-ledger.md:323:  so a deleted Eblocki account could remain billed by Stripe with no in-app record.
+docs/release/elite-master-execution-ledger.md:336:- `supabase/functions/_shared/stripe.ts`
+docs/release/elite-master-execution-ledger.md:338:- `supabase/functions/create-checkout/index.ts`
+docs/release/elite-master-execution-ledger.md:354:Security implications: no new client-exposed secrets. Stripe calls remain
+docs/release/elite-master-execution-ledger.md:355:server-side via `createStripeClient(env)`. Failure modes are documented in the
+docs/release/elite-master-execution-ledger.md:384:External-verification gate: `WP-004-EXTERNAL` — end-to-end Stripe cancellation on
+docs/release/elite-master-execution-ledger.md:385:delete requires a disposable Stripe test-mode account. BLOCKED — EXTERNAL ACCESS
+docs/release/elite-master-execution-ledger.md:387:1. Create a test-mode Stripe subscription for a seeded test user.
+docs/release/elite-master-execution-ledger.md:389:3. Confirm the subscription is `canceled` in the Stripe test dashboard.
+docs/release/elite-master-execution-ledger.md:404:- Preserve proof judgment logic, scoring rules, persistence, Stripe, and
+docs/release/elite-master-execution-ledger.md:405:  pricing surfaces.
+docs/release/elite-master-execution-ledger.md:468:  dependencies already declared in `package.json`; no Stripe code, pricing,
+docs/release/mobile-proof-closure-gate.md:69:| Proof did not count / needs upgrade | Today still open | You filed proof, but it did not count yet. (or needs upgrade) | Improve proof |
+docs/release/mobile-proof-closure-gate.md:92:Verdict trichotomy: **Counted** / **Needs upgrade** / **Did not count yet**.
+docs/release/mobile-proof-closure-gate.md:136:2. **`Needs upgrade` still leaves day open** — intentional; user must improve proof or submit stronger output.
+docs/release/phase-6-1-manual-qa.md:64:- Verdict screen shows selected standard, missing standard, next upgrade, elite version, proof contract completion, and identity escalation reason.
+docs/release/phase-6-2-manual-qa.md:16:   - next upgrade defined
+docs/release/phase-7-1-beta-release-gate.md:73:| Verdict / next action appears | **PASS** | `verdict.nextUpgrade` / `extractNextUpgrade`; first-proof simplified verdict + “See my next step” → `/dashboard`. |
+docs/release/phase-7-1-beta-release-gate.md:152:2. **CI `npm audit` failure** on `main` — dev-only esbuild; defer major Vite upgrade.
+docs/release/phase-7-1-beta-release-gate.md:170:npm audit              → FAIL (2 dev-toolchain vulns; fix needs breaking upgrade)
+docs/release/phase-7-proof-week-beta-evidence.md:60:- Behaviour: Header simplified to "Submit Proof". "What counts as proof?" trimmed to three examples. Definitions and Strength tally wrapped in `MobileCollapse`. Advanced detail fields (reflection, next upgrade, XP flags, attachment) hidden behind a single "Add detail" disclosure that auto-opens if any of those fields already have data. Submit button full-width. Verdict CTAs reordered with "Back to dashboard" as primary.
+docs/release/phase-8a-mobile-proof-loop.md:45:Named files from the brief that are not present in this checkout:
+docs/release/phase-8a-mobile-proof-loop.md:187:- `docs/release/screenshots/phase-8b/user-authenticated/dashboard-needs-upgrade-source-bank.jpg`
+docs/release/phase-8a-mobile-proof-loop.md:188:- `docs/release/screenshots/phase-8b/user-authenticated/dashboard-needs-upgrade-concrete.jpg`
+docs/release/phase-8a-mobile-proof-loop.md:207:- Dashboard can also show `Today still open` when proof needs upgrade to count fully.
+docs/release/proof-first-submission-simplification-v1-handoff.md:56:- Stripe
+docs/release/proof-first-submission-simplification-v1-handoff.md:106:   git checkout -b codex/proof-first-submission-simplification-v1-20260626
+docs/release/sink-space-comprehension-release-receipt.md:1:# Sink Space comprehension upgrade release receipt
+docs/release/sink-space-comprehension-release-receipt.md:39:| Full lint | PASS WITH DEBT | 0 errors and 12 pre-existing warnings outside this upgrade |
+docs/release/sink-space-comprehension-release-receipt.md:56:- Remaining high: the Vite/esbuild development-server file-read path. Vite is a development/build dependency and is not included in the deployed browser runtime. Automatic remediation requires the breaking Vite 8 upgrade.
+docs/release/sink-space-comprehension-release-receipt.md:72:Evidence: [canonical-published.png](./screenshots/sink-space-upgrade/canonical-published.png). The earlier [canonical-pre-lovable-publish.png](./screenshots/sink-space-upgrade/canonical-pre-lovable-publish.png) remains as the before-state showing why the Lovable publication step was required.
+docs/release/sink-space-comprehension-release-receipt.md:81:4. Submitted `Corrected attempt: Release QA: canonical publication receipt` with the exact protected-main revision, compatibility correction, verification gates, Lovable build identity, reflection, and next upgrade.
+docs/release/sink-space-comprehension-release-receipt.md:87:- [04-corrected-verdict.png](./screenshots/sink-space-upgrade/authenticated/04-corrected-verdict.png)
+docs/release/sink-space-comprehension-release-receipt.md:88:- [05-dashboard-persistence.png](./screenshots/sink-space-upgrade/authenticated/05-dashboard-persistence.png)
+docs/release/sink-space-comprehension-release-receipt.md:89:- [06-proof-history-persisted.png](./screenshots/sink-space-upgrade/authenticated/06-proof-history-persisted.png)
+docs/release/sink-space-comprehension-release-receipt.md:97:- This upgrade contains no schema migration and no generated Supabase type change. Production schema and Edge Function alignment were not queried through a privileged database channel. Local migration files are not deployment evidence.
+docs/release/vector-store-direct-ingestion-report.md:438:    "path": "src\\lib\\eblocki\\next-upgrade-extract.ts",
+docs/release/vector-store-direct-ingestion-report.md:704:    "path": "src\\lib\\eblocki\\__tests__\\next-upgrade-extract.test.ts",
+docs/release/wp0-production-truth-receipt.md:55:- applied non-breaking transitive security patches; no force or major upgrade was used
+docs/release/wp0-production-truth-receipt.md:67:| Production audit | `npm audit --omit=dev --audit-level=high` | PASS | no high production finding; two moderate React Router advisories remain and require a breaking v7 upgrade |
+ios/App/App.xcodeproj/project.pbxproj:107:				LastUpgradeCheck = 0920;
+mcp-dist/mcp/server.js:76:                next_upgrade: { type: "string" },
+mcp-dist/mcp/server.js:84:                "next_upgrade",
+mcp-dist/mcp/server.js:300:                next_upgrade: result.nextUpgrade,
+mcp-dist/src/lib/eblocki/coach-router.js:204:        action: "Submit one concrete artifact that proves the action happened and names the next upgrade.",
+mcp-dist/src/lib/eblocki/coach-router.js:205:        requiredArtifact: "One visible artifact with applied detail, feedback awareness, and next upgrade.",
+mcp-dist/src/lib/eblocki/domain-standards.js:30:        nextUpgrade: "Add authority and fact-specific application before polishing style.",
+mcp-dist/src/lib/eblocki/domain-standards.js:61:        nextUpgrade: "Convert verified source-bank entries into one issue matrix before writing IRAC.",
+mcp-dist/src/lib/eblocki/domain-standards.js:86:        nextUpgrade: "Start the first executable artifact instead of expanding the plan.",
+mcp-dist/src/lib/eblocki/domain-standards.js:97:            "next upgrade defined",
+mcp-dist/src/lib/eblocki/domain-standards.js:105:            "next upgrade defined",
+mcp-dist/src/lib/eblocki/domain-standards.js:107:        missingStandard: "Missing product-system standard: actual output evidence, corrected logic, implementation path, measurable test, and next upgrade.",
+mcp-dist/src/lib/eblocki/domain-standards.js:109:        nextUpgrade: "Implement or test the corrected logic before claiming identity-level progress.",
+mcp-dist/src/lib/eblocki/domain-standards.js:134:        nextUpgrade: "Run verification and document the before/after behavior.",
+mcp-dist/src/lib/eblocki/domain-standards.js:139:        criteria: ["visible artifact", "applied detail", "feedback awareness", "next upgrade"],
+mcp-dist/src/lib/eblocki/domain-standards.js:140:        requiredEvidence: ["visible artifact", "applied detail", "feedback awareness", "next upgrade"],
+mcp-dist/src/lib/eblocki/domain-standards.js:141:        missingStandard: "Missing general proof standard: visible artifact, applied detail, feedback awareness, and next upgrade.",
+mcp-dist/src/lib/eblocki/domain-standards.js:143:        nextUpgrade: "Make the artifact more concrete and attach a measurable correction.",
+mcp-dist/src/lib/eblocki/fake-study-detector.js:7: * Proof Upgrade Command.
+mcp-dist/src/lib/eblocki/fake-study-detector.js:18:    weak: "You touched the material, but did not prove command of it. Upgrade required.",
+mcp-dist/src/lib/eblocki/fake-study-detector.js:23:const UPGRADE_BY_SIGNAL = {
+mcp-dist/src/lib/eblocki/fake-study-detector.js:45:const DEFAULT_UPGRADE = {
+mcp-dist/src/lib/eblocki/fake-study-detector.js:155:    const upgradeCommand = UPGRADE_BY_SIGNAL[signal] ?? DEFAULT_UPGRADE[verdict];
+mcp-dist/src/lib/eblocki/fake-study-detector.js:161:        upgradeCommand,
+mcp-dist/src/lib/eblocki/law-mastery.js:14:    "Upgrade",
+mcp-dist/src/lib/eblocki/next-upgrade-extract.js:3: * Extract the actual "next upgrade" line from proof artifact inputs.
+mcp-dist/src/lib/eblocki/next-upgrade-extract.js:6: *   1. Explicit `nextUpgrade` field (cleaned + capped). If that field is
+mcp-dist/src/lib/eblocki/next-upgrade-extract.js:7: *      itself a long paste, prefer any embedded "Next upgrade:" line.
+mcp-dist/src/lib/eblocki/next-upgrade-extract.js:8: *   2. A "Next upgrade:" or "Next required proof:" line inside `content`.
+mcp-dist/src/lib/eblocki/next-upgrade-extract.js:9: *   3. The generated `fallback` (e.g. domain-standard upgrade).
+mcp-dist/src/lib/eblocki/next-upgrade-extract.js:13: * shows the entire artifact body in the Next Upgrade slot.
+mcp-dist/src/lib/eblocki/next-upgrade-extract.js:16:exports.NEXT_UPGRADE_MAX_CHARS = void 0;
+mcp-dist/src/lib/eblocki/next-upgrade-extract.js:17:exports.extractNextUpgrade = extractNextUpgrade;
+mcp-dist/src/lib/eblocki/next-upgrade-extract.js:18:exports.NEXT_UPGRADE_MAX_CHARS = 280;
+mcp-dist/src/lib/eblocki/next-upgrade-extract.js:19:function cap(value, max = exports.NEXT_UPGRADE_MAX_CHARS) {
+mcp-dist/src/lib/eblocki/next-upgrade-extract.js:28:    // Match a "Next upgrade:" / "Next required proof:" lead, then capture the
+mcp-dist/src/lib/eblocki/next-upgrade-extract.js:31:    const re = /(?:^|\n)\s*(?:next\s+upgrade|next\s+required\s+proof)\s*[:-]\s*([^\n]+(?:\n(?!\s*(?:[a-z][a-z0-9 _-]{2,30}\s*:|$))[^\n]+)*)/i;
+mcp-dist/src/lib/eblocki/next-upgrade-extract.js:37:function extractNextUpgrade(input) {
+mcp-dist/src/lib/eblocki/next-upgrade-extract.js:38:    const raw = (input.nextUpgrade ?? "").trim();
+mcp-dist/src/lib/eblocki/next-upgrade-extract.js:40:        // If the user pasted the whole artifact into the next-upgrade field,
+mcp-dist/src/lib/eblocki/next-upgrade-extract.js:41:        // prefer any embedded "Next upgrade:" line; otherwise just cap the raw text.
+mcp-dist/src/lib/eblocki/proof-check.js:93:        "next upgrade defined": ["next", "upgrade"],
+mcp-dist/src/lib/eblocki/proof-check.js:108:        "next upgrade": ["next", "upgrade"],
+mcp-dist/src/lib/eblocki/proof-check.js:261:        nextUpgrade: standard.nextUpgrade,
+mcp-dist/src/lib/eblocki/proof-check.js:282:        nextUpgrade: "",
+mcp-dist/src/lib/eblocki/proof-check.js:323:        nextCommand: study.upgradeCommand || scoring.nextUpgrade || route.recommendedProofArtifact.action,
+mcp-dist/src/lib/eblocki/proof-contract-alignment.js:67:        evidenceStandard: recommended?.evidenceStandard ?? "visible artifact / applied detail / feedback awareness / next upgrade",
+mcp-dist/src/lib/eblocki/proof-scoring.js:7:const next_upgrade_extract_1 = require("./next-upgrade-extract");
+mcp-dist/src/lib/eblocki/proof-scoring.js:25:        { keywords: ["premium", "upgrade", "better"], label: "premium pain" },
+mcp-dist/src/lib/eblocki/proof-scoring.js:42:        { keywords: ["next", "upgrade", "tomorrow"], label: "next upgrade" },
+mcp-dist/src/lib/eblocki/proof-scoring.js:95:    if (/\b(however|but|next time|upgrade|missed|i should have)\b/.test(text))
+mcp-dist/src/lib/eblocki/proof-scoring.js:102:    const nextUpgrade = strength === "elite"
+mcp-dist/src/lib/eblocki/proof-scoring.js:107:    return { score, strength, feedback, nextUpgrade };
+mcp-dist/src/lib/eblocki/proof-scoring.js:114:    eblocki: ["state", "proof", "artifact", "avoidance", "bottleneck", "friction", "upgrade", "control", "identity"],
+mcp-dist/src/lib/eblocki/proof-scoring.js:115:    product: ["issue", "output", "screen", "corrected logic", "implementation", "test", "acceptance", "route", "standard", "upgrade"],
+mcp-dist/src/lib/eblocki/proof-scoring.js:119:    general: ["proof", "reflection", "feedback", "upgrade", "action"],
+mcp-dist/src/lib/eblocki/proof-scoring.js:147:    const nextUpgrade = input.nextUpgrade?.trim() || "";
+mcp-dist/src/lib/eblocki/proof-scoring.js:153:    const combined = [title, artifactType, content, reflection, nextUpgrade].filter(Boolean).join("\n");
+mcp-dist/src/lib/eblocki/proof-scoring.js:166:    if (nextUpgrade.length >= 20)
+mcp-dist/src/lib/eblocki/proof-scoring.js:175:    const hasCorrectionLanguage = /\b(correct|improve|revise|upgrade|next time|weakness|feedback|mistake|fix|implementation|test)\b/i.test(combined);
+mcp-dist/src/lib/eblocki/proof-scoring.js:183:        // or external test evidence. Aspirational language in `nextUpgrade` does
+mcp-dist/src/lib/eblocki/proof-scoring.js:199:    let suggestedUpgrade = "";
+mcp-dist/src/lib/eblocki/proof-scoring.js:202:        suggestedUpgrade = standard.missingStandard;
+mcp-dist/src/lib/eblocki/proof-scoring.js:206:        suggestedUpgrade = standard.nextUpgrade;
+mcp-dist/src/lib/eblocki/proof-scoring.js:210:        suggestedUpgrade = standard.nextUpgrade;
+mcp-dist/src/lib/eblocki/proof-scoring.js:213:        feedback = `Elite evidence against ${standard.label}. The artifact includes action, application, feedback, and a clear upgrade path.`;
+mcp-dist/src/lib/eblocki/proof-scoring.js:214:        suggestedUpgrade = "Preserve this standard and repeat it across the next proof cycle.";
+mcp-dist/src/lib/eblocki/proof-scoring.js:216:    const resolvedNextUpgrade = (0, next_upgrade_extract_1.extractNextUpgrade)({
+mcp-dist/src/lib/eblocki/proof-scoring.js:217:        nextUpgrade,
+mcp-dist/src/lib/eblocki/proof-scoring.js:220:        fallback: suggestedUpgrade,
+mcp-dist/src/lib/eblocki/proof-scoring.js:226:        nextUpgrade: resolvedNextUpgrade,
+mcp-dist/src/lib/eblocki/proof-standard-preview.js:95:            nextUpgrade: standard.nextUpgrade,
+mcp-dist/src/lib/eblocki/proof-standard-preview.js:117:        nextUpgrade: standard.nextUpgrade,
+mcp/server.ts:116:        next_upgrade: { type: "string" },
+mcp/server.ts:124:        "next_upgrade",
+mcp/server.ts:352:        next_upgrade: result.nextUpgrade,
+package-lock.json:54:        "@stripe/react-stripe-js": "6.2.0",
+package-lock.json:55:        "@stripe/stripe-js": "9.2.0",
+package-lock.json:1695:        "@radix-ui/react-portal": "1.1.13",
+package-lock.json:1840:        "@radix-ui/react-portal": "1.1.13",
+package-lock.json:1917:        "@radix-ui/react-portal": "1.1.13",
+package-lock.json:2023:        "@radix-ui/react-portal": "1.1.13",
+package-lock.json:2078:    "node_modules/@radix-ui/react-portal": {
+package-lock.json:2080:      "resolved": "https://registry.npmjs.org/@radix-ui/react-portal/-/react-portal-1.1.13.tgz",
+package-lock.json:2285:        "@radix-ui/react-portal": "1.1.13",
+package-lock.json:2456:        "@radix-ui/react-portal": "1.1.13",
+package-lock.json:2545:        "@radix-ui/react-portal": "1.1.13",
+package-lock.json:3095:    "node_modules/@stripe/react-stripe-js": {
+package-lock.json:3097:      "resolved": "https://registry.npmjs.org/@stripe/react-stripe-js/-/react-stripe-js-6.2.0.tgz",
+package-lock.json:3104:        "@stripe/stripe-js": ">=9.2.0 <10.0.0",
+package-lock.json:3109:    "node_modules/@stripe/stripe-js": {
+package-lock.json:3111:      "resolved": "https://registry.npmjs.org/@stripe/stripe-js/-/stripe-js-9.2.0.tgz",
+package.json:79:    "@stripe/react-stripe-js": "6.2.0",
+package.json:80:    "@stripe/stripe-js": "9.2.0",
+public/sitemap.xml:6:  <url><loc>https://eblocki.space/pricing</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+src/App.tsx:35:import Pricing from "./pages/Pricing.tsx";
+src/App.tsx:36:import CheckoutReturn from "./pages/CheckoutReturn.tsx";
+src/App.tsx:88:            <Route path="/pricing" element={<Pricing />} />
+src/App.tsx:90:            <Route path="/checkout/return" element={<CheckoutReturn />} />
+src/components/NativePlansUnavailable.tsx:7:      <p>Plans are not available for purchase in this mobile release.</p>
+src/components/PaymentTestModeBanner.tsx:1:import { getStripeClientConfigStatus } from "@/lib/stripe";
+src/components/PaymentTestModeBanner.tsx:4:  const status = getStripeClientConfigStatus();
+src/components/PaymentTestModeBanner.tsx:9:        Production checkout not configured. Complete go-live in the Payments tab to accept real payments.
+src/components/StripeEmbeddedCheckout.tsx:1:import { canPurchaseInCurrentRuntime } from "@/lib/mobile/purchases";
+src/components/StripeEmbeddedCheckout.tsx:2:import { EmbeddedCheckoutProvider, EmbeddedCheckout } from "@stripe/react-stripe-js";
+src/components/StripeEmbeddedCheckout.tsx:3:import { getStripe, getStripeEnvironment } from "@/lib/stripe";
+src/components/StripeEmbeddedCheckout.tsx:13:export function StripeEmbeddedCheckout({ priceId, customerEmail, userId, returnUrl }: Props) {
+src/components/StripeEmbeddedCheckout.tsx:14:  if (!canPurchaseInCurrentRuntime()) return null;
+src/components/StripeEmbeddedCheckout.tsx:17:    if (!canPurchaseInCurrentRuntime()) throw new Error("Purchases unavailable in this runtime.");
+src/components/StripeEmbeddedCheckout.tsx:18:    const { data, error } = await supabase.functions.invoke("create-checkout", {
+src/components/StripeEmbeddedCheckout.tsx:24:        environment: getStripeEnvironment(),
+src/components/StripeEmbeddedCheckout.tsx:28:      throw new Error(error?.message || "Failed to create checkout session");
+src/components/StripeEmbeddedCheckout.tsx:34:    <div id="checkout" className="min-h-[500px]">
+src/components/StripeEmbeddedCheckout.tsx:35:      <EmbeddedCheckoutProvider stripe={getStripe()} options={{ fetchClientSecret }}>
+src/components/StripeEmbeddedCheckout.tsx:36:        <EmbeddedCheckout />
+src/components/StripeEmbeddedCheckout.tsx:37:      </EmbeddedCheckoutProvider>
+src/components/eblocki/BillingCard.tsx:1:import { canPurchaseInCurrentRuntime } from "@/lib/mobile/purchases";
+src/components/eblocki/BillingCard.tsx:9:import { getStripeEnvironment, isPaymentsConfigured } from "@/lib/stripe";
+src/components/eblocki/BillingCard.tsx:16:  const openPortal = async () => {
+src/components/eblocki/BillingCard.tsx:17:    if (!canPurchaseInCurrentRuntime() || !isPaymentsConfigured()) return;
+src/components/eblocki/BillingCard.tsx:20:      const { data, error } = await supabase.functions.invoke("create-portal-session", {
+src/components/eblocki/BillingCard.tsx:22:          environment: getStripeEnvironment(),
+src/components/eblocki/BillingCard.tsx:26:      if (error || !data?.url) throw new Error(error?.message || "Could not open billing portal");
+src/components/eblocki/BillingCard.tsx:41:  if (!canPurchaseInCurrentRuntime()) {
+src/components/eblocki/BillingCard.tsx:70:                : "Upgrade to unlock Court of Evidence, Identity Ledger, Sentinel, and adaptive coaching."}
+src/components/eblocki/BillingCard.tsx:78:            <Link to="/pricing">
+src/components/eblocki/BillingCard.tsx:84:            <Button variant="outline" onClick={openPortal} disabled={busy} className="justify-start">
+src/components/eblocki/BillingCard.tsx:88:              <Link to="/pricing">
+src/components/eblocki/BillingCard.tsx:89:                <Sparkles className="h-4 w-4 mr-2" /> Upgrade to Founder
+src/components/eblocki/BillingCard.tsx:94:          <Button variant="outline" onClick={openPortal} disabled={busy} className="justify-start">
+src/components/eblocki/CompletionReflection.tsx:18:  upgrade: string | null;
+src/components/eblocki/CompletionReflection.tsx:31: * the upgrade for next time. The hard requirement is a single, non-empty,
+src/components/eblocki/CompletionReflection.tsx:41:  const [upgrade, setUpgrade] = useState("");
+src/components/eblocki/CompletionReflection.tsx:47:    setUpgrade("");
+src/components/eblocki/CompletionReflection.tsx:65:        upgrade: upgrade.trim() || null,
+src/components/eblocki/CompletionReflection.tsx:121:            <Label htmlFor="upgrade" className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+src/components/eblocki/CompletionReflection.tsx:122:              Upgrade for next time?
+src/components/eblocki/CompletionReflection.tsx:125:              id="upgrade"
+src/components/eblocki/CompletionReflection.tsx:126:              value={upgrade}
+src/components/eblocki/CompletionReflection.tsx:127:              onChange={(e) => setUpgrade(e.target.value)}
+src/components/eblocki/DeleteAccountDialog.tsx:53:            subscription will be cancelled with Stripe. This cannot be undone.
+src/components/eblocki/InterestSignalCard.tsx:184:      logEvent("upgrade_clicked", { outcome: type });
+src/components/eblocki/ProductMatchPanel.tsx:1:import { canPurchaseInCurrentRuntime } from "@/lib/mobile/purchases";
+src/components/eblocki/ProductMatchPanel.tsx:19:  return canPurchaseInCurrentRuntime() ? <WebProductMatchPanel {...props} /> : null;
+src/components/eblocki/ProductMatchPanel.tsx:43:        logEvent("upgrade_cta_shown", { accessLevel: props.accessLevel ?? "free" });
+src/components/eblocki/ProductMatchPanel.tsx:85:      logEvent("upgrade_clicked", { accessLevel: props.accessLevel ?? "free" });
+src/components/eblocki/ProofCapture.tsx:22:  upgrade: string | null;
+src/components/eblocki/ProofCapture.tsx:47:const MODE_EXAMPLES: Record<string, { proof: string[]; hard: string; upgrade: string }> = {
+src/components/eblocki/ProofCapture.tsx:54:    upgrade: "Draft the application sentence FIRST tomorrow, then the rule",
+src/components/eblocki/ProofCapture.tsx:62:    upgrade: "Pre-load 3 peer-reviewed sources before starting the paragraph",
+src/components/eblocki/ProofCapture.tsx:70:    upgrade: "Open with the comparison frame next time, not the spec",
+src/components/eblocki/ProofCapture.tsx:78:    upgrade: "Write the failing test BEFORE the next attempt",
+src/components/eblocki/ProofCapture.tsx:86:    upgrade: "Add a 30s rest cap between sets next session",
+src/components/eblocki/ProofCapture.tsx:94:    upgrade: "Set a weekly review reminder, not monthly",
+src/components/eblocki/ProofCapture.tsx:102:    upgrade: "Pre-commit the first sentence the night before",
+src/components/eblocki/ProofCapture.tsx:126:  const [upgrade, setUpgrade] = useState("");
+src/components/eblocki/ProofCapture.tsx:162:    setUpgrade("");
+src/components/eblocki/ProofCapture.tsx:168:  const upgradeTrim = upgrade.trim();
+src/components/eblocki/ProofCapture.tsx:174:      ok: !highResistance || upgradeTrim.length >= 4,
+src/components/eblocki/ProofCapture.tsx:175:      label: highResistance ? "Upgrade required (high resistance)" : "Upgrade optional",
+src/components/eblocki/ProofCapture.tsx:193:    if (highResistance && upgradeTrim.length < 4) {
+src/components/eblocki/ProofCapture.tsx:194:      toast.error("High-resistance mission — name the upgrade for next time.");
+src/components/eblocki/ProofCapture.tsx:195:      void logEvent("proof_capture_rejected", { reason: "missing_upgrade" });
+src/components/eblocki/ProofCapture.tsx:203:        upgrade: upgradeTrim || null,
+src/components/eblocki/ProofCapture.tsx:212:        has_upgrade: !!upgradeTrim,
+src/components/eblocki/ProofCapture.tsx:231:      if (!submittedRef.current && (proofTrim || hard.trim() || upgradeTrim)) {
+src/components/eblocki/ProofCapture.tsx:354:          {/* Upgrade */}
+src/components/eblocki/ProofCapture.tsx:356:            <Label htmlFor="pc-upgrade" className="text-[11px] font-mono uppercase tracking-widest text-muted-foreground">
+src/components/eblocki/ProofCapture.tsx:357:              What is the upgrade next time? {highResistance && <span className="text-destructive">*</span>}
+src/components/eblocki/ProofCapture.tsx:360:              id="pc-upgrade"
+src/components/eblocki/ProofCapture.tsx:361:              value={upgrade}
+src/components/eblocki/ProofCapture.tsx:362:              onChange={(e) => setUpgrade(e.target.value)}
+src/components/eblocki/ProofCapture.tsx:364:              placeholder={examples.upgrade}
+src/components/eblocki/ProofClosureCard.tsx:174:                Upgrade the visible output before treating today as closed.
+src/components/eblocki/StudyVerdictHint.tsx:25:  const { verdict, reason, verdictCopy, upgradeCommand } = classification;
+src/components/eblocki/StudyVerdictHint.tsx:46:          Proof upgrade command
+src/components/eblocki/StudyVerdictHint.tsx:48:        <p className="mt-1 text-sm text-foreground break-words">{upgradeCommand}</p>
+src/components/eblocki/UpgradeCard.tsx:1:import { canPurchaseInCurrentRuntime } from "@/lib/mobile/purchases";
+src/components/eblocki/UpgradeCard.tsx:10:import { getStripeEnvironment } from "@/lib/stripe";
+src/components/eblocki/UpgradeCard.tsx:46:interface UpgradeCardProps {
+src/components/eblocki/UpgradeCard.tsx:51: * Web purchase and billing card. Native v1 does not render this card.
+src/components/eblocki/UpgradeCard.tsx:53:export function UpgradeCard({ currentLevel }: UpgradeCardProps) {
+src/components/eblocki/UpgradeCard.tsx:55:  if (!canPurchaseInCurrentRuntime()) return null;
+src/components/eblocki/UpgradeCard.tsx:97:  function handleCheckout(plan: "pro" | "founder") {
+src/components/eblocki/UpgradeCard.tsx:98:    if (!canPurchaseInCurrentRuntime()) return;
+src/components/eblocki/UpgradeCard.tsx:104:    // Checkout is embedded on the Pricing page; route there to open it.
+src/components/eblocki/UpgradeCard.tsx:105:    navigate("/pricing");
+src/components/eblocki/UpgradeCard.tsx:109:    if (!canPurchaseInCurrentRuntime()) return;
+src/components/eblocki/UpgradeCard.tsx:111:      const { data, error } = await supabase.functions.invoke("create-portal-session", {
+src/components/eblocki/UpgradeCard.tsx:113:          environment: getStripeEnvironment(),
+src/components/eblocki/UpgradeCard.tsx:121:        throw new Error("No portal URL returned");
+src/components/eblocki/UpgradeCard.tsx:129:    <Card className="panel p-5" id="upgrade">
+src/components/eblocki/UpgradeCard.tsx:133:          Upgrade
+src/components/eblocki/UpgradeCard.tsx:171:              onClick={() => handleCheckout(plan.id)}
+src/components/eblocki/UpgradeCard.tsx:180:        Secure payment via Stripe. Cancel anytime. AUD pricing.
+src/components/eblocki/UpgradeGate.tsx:1:import { canPurchaseInCurrentRuntime } from "@/lib/mobile/purchases";
+src/components/eblocki/UpgradeGate.tsx:9:interface UpgradeGateProps {
+src/components/eblocki/UpgradeGate.tsx:17: * Smooth overlay that gates pro features with an "upgrade to unlock" card.
+src/components/eblocki/UpgradeGate.tsx:20:export function UpgradeGate({ feature, accessLevel, children, className }: UpgradeGateProps) {
+src/components/eblocki/UpgradeGate.tsx:25:  if (!canPurchaseInCurrentRuntime()) {
+src/components/eblocki/UpgradeGate.tsx:36:      {/* Upgrade overlay */}
+src/components/eblocki/UpgradeGate.tsx:46:            This feature requires a Pro subscription. Upgrade to access advanced tools.
+src/components/eblocki/UpgradeGate.tsx:52:              window.location.href = "/settings#upgrade";
+src/components/eblocki/UpgradeGate.tsx:56:            Upgrade to Pro
+src/components/eblocki/WeeklyRetro.tsx:43:      completion_upgrade: string | null;
+src/components/eblocki/WeeklyRetro.tsx:71:          .select("mode_id, status, title, completion_hard_part, completion_proof_text, completion_upgrade, resistance_level, focus_minutes, objective_date")
+src/components/eblocki/WeeklyRetro.tsx:143:    let upgrade: string | null = null;
+src/components/eblocki/WeeklyRetro.tsx:144:    if (totalProofs === 0) upgrade = "Submit one proof to start the pattern.";
+src/components/eblocki/WeeklyRetro.tsx:145:    else if (avgQuality < 4) upgrade = "Raise depth: one high-resistance artifact beats five shallow ones.";
+src/components/eblocki/WeeklyRetro.tsx:146:    else if (activeDays < 4) upgrade = "Raise frequency: stack one short proof on quiet days.";
+src/components/eblocki/WeeklyRetro.tsx:147:    else if (weakest && weakest !== strongest) upgrade = `Reinvest in ${weakest.toUpperCase()} — it lagged this week.`;
+src/components/eblocki/WeeklyRetro.tsx:148:    else upgrade = "Sustain. Protect the streak with one early proof tomorrow.";
+src/components/eblocki/WeeklyRetro.tsx:163:    // Most effective recovery behaviour = upgrade theme that follows a 0-proof day.
+src/components/eblocki/WeeklyRetro.tsx:164:    const recoveryBehaviour = reflInsights.topUpgradeTheme;
+src/components/eblocki/WeeklyRetro.tsx:173:      totalProofs, avgQuality, strongest, weakest, avoidance, identityClaim, upgrade, activeDays,
+src/components/eblocki/WeeklyRetro.tsx:265:        {insight.upgrade && (
+src/components/eblocki/WeeklyRetro.tsx:268:              Upgrade
+src/components/eblocki/WeeklyRetro.tsx:270:            {insight.upgrade}
+src/components/ui/alert-dialog.tsx:11:const AlertDialogPortal = AlertDialogPrimitive.Portal;
+src/components/ui/alert-dialog.tsx:32:  <AlertDialogPortal>
+src/components/ui/alert-dialog.tsx:42:  </AlertDialogPortal>
+src/components/ui/alert-dialog.tsx:94:  AlertDialogPortal,
+src/components/ui/context-menu.tsx:13:const ContextMenuPortal = ContextMenuPrimitive.Portal;
+src/components/ui/context-menu.tsx:59:  <ContextMenuPrimitive.Portal>
+src/components/ui/context-menu.tsx:68:  </ContextMenuPrimitive.Portal>
+src/components/ui/context-menu.tsx:173:  ContextMenuPortal,
+src/components/ui/dialog.tsx:11:const DialogPortal = DialogPrimitive.Portal;
+src/components/ui/dialog.tsx:34:  <DialogPortal>
+src/components/ui/dialog.tsx:50:  </DialogPortal>
+src/components/ui/dialog.tsx:86:  DialogPortal,
+src/components/ui/drawer.tsx:13:const DrawerPortal = DrawerPrimitive.Portal;
+src/components/ui/drawer.tsx:29:  <DrawerPortal>
+src/components/ui/drawer.tsx:42:  </DrawerPortal>
+src/components/ui/drawer.tsx:78:  DrawerPortal,
+src/components/ui/dropdown-menu.tsx:13:const DropdownMenuPortal = DropdownMenuPrimitive.Portal;
+src/components/ui/dropdown-menu.tsx:59:  <DropdownMenuPrimitive.Portal>
+src/components/ui/dropdown-menu.tsx:69:  </DropdownMenuPrimitive.Portal>
+src/components/ui/dropdown-menu.tsx:174:  DropdownMenuPortal,
+src/components/ui/menubar.tsx:11:const MenubarPortal = MenubarPrimitive.Portal;
+src/components/ui/menubar.tsx:84:  <MenubarPrimitive.Portal>
+src/components/ui/menubar.tsx:96:  </MenubarPrimitive.Portal>
+src/components/ui/menubar.tsx:201:  MenubarPortal,
+src/components/ui/popover.tsx:14:  <PopoverPrimitive.Portal>
+src/components/ui/popover.tsx:25:  </PopoverPrimitive.Portal>
+src/components/ui/select.tsx:65:  <SelectPrimitive.Portal>
+src/components/ui/select.tsx:89:  </SelectPrimitive.Portal>
+src/components/ui/sheet.tsx:14:const SheetPortal = SheetPrimitive.Portal;
+src/components/ui/sheet.tsx:56:    <SheetPortal>
+src/components/ui/sheet.tsx:65:    </SheetPortal>
+src/components/ui/sheet.tsx:104:  SheetPortal,
+src/hooks/useAuth.tsx:35:    return () => sub.subscription.unsubscribe();
+src/hooks/useDailyObjectives.ts:35:  completion_upgrade: string | null;
+src/hooks/useDailyObjectives.ts:92:          "title, domain, quality_score, next_upgrade, created_at, transfer_flag, pressure_flag",
+src/hooks/useDailyObjectives.ts:147:    // domain neglect, last recorded upgrade, and earned resistance band.
+src/hooks/useDailyObjectives.ts:275:      reflection?: { proof: string; hard: string | null; upgrade: string | null; qualityRating?: number | null },
+src/hooks/useDailyObjectives.ts:295:              completion_upgrade: reflection.upgrade ?? undefined,
+src/hooks/useEntitlement.ts:8: * The canonical source is `subscriptions`, which is written by the Stripe
+src/hooks/useStudentOverview.ts:70:              "id,title,domain,evidence_strength,quality_score,created_at,next_upgrade",
+src/hooks/useSubscription.native.test.ts:4:import { canPurchaseInCurrentRuntime } from "@/lib/mobile/purchases";
+src/hooks/useSubscription.native.test.ts:9:vi.mock("@/lib/stripe", async (original) => ({ ...await original<object>(), isPaymentsConfigured: () => true, getStripeEnvironment: () => "live" }));
+src/hooks/useSubscription.native.test.ts:15:  channel: () => { const channel = { on: () => channel, subscribe: () => channel }; return channel; },
+src/hooks/useSubscription.native.test.ts:33:    expect(canPurchaseInCurrentRuntime()).toBe(runtime === "web");
+src/hooks/useSubscription.ts:4:import { getStripeEnvironment, isPaymentsConfigured, priceIdToAccessLevel } from "@/lib/stripe";
+src/hooks/useSubscription.ts:9:  stripe_customer_id: string;
+src/hooks/useSubscription.ts:10:  stripe_subscription_id: string;
+src/hooks/useSubscription.ts:48:    const env = getStripeEnvironment();
+src/hooks/useSubscription.ts:51:      .select("id, stripe_customer_id, stripe_subscription_id, price_id, product_id, status, current_period_end, cancel_at_period_end")
+src/hooks/useSubscription.ts:83:      .subscribe();
+src/integrations/supabase/types.ts:322:          completion_upgrade: string | null
+src/integrations/supabase/types.ts:349:          completion_upgrade?: string | null
+src/integrations/supabase/types.ts:376:          completion_upgrade?: string | null
+src/integrations/supabase/types.ts:502:      email_unsubscribe_tokens: {
+src/integrations/supabase/types.ts:821:          stripe_customer_id: string | null
+src/integrations/supabase/types.ts:830:          stripe_customer_id?: string | null
+src/integrations/supabase/types.ts:839:          stripe_customer_id?: string | null
+src/integrations/supabase/types.ts:859:          next_upgrade: string | null
+src/integrations/supabase/types.ts:882:          next_upgrade?: string | null
+src/integrations/supabase/types.ts:905:          next_upgrade?: string | null
+src/integrations/supabase/types.ts:1071:          stripe_customer_id: string
+src/integrations/supabase/types.ts:1072:          stripe_subscription_id: string
+src/integrations/supabase/types.ts:1086:          stripe_customer_id: string
+src/integrations/supabase/types.ts:1087:          stripe_subscription_id: string
+src/integrations/supabase/types.ts:1101:          stripe_customer_id?: string
+src/integrations/supabase/types.ts:1102:          stripe_subscription_id?: string
+src/integrations/supabase/types.ts:1138:          next_upgrade: string | null
+src/integrations/supabase/types.ts:1153:          next_upgrade?: string | null
+src/integrations/supabase/types.ts:1168:          next_upgrade?: string | null
+src/lib/eblocki/__tests__/dashboard-view-model.test.ts:12:  next_upgrade?: string;
+src/lib/eblocki/__tests__/fake-study-detector.test.ts:95:describe("verdict copy and upgrade command", () => {
+src/lib/eblocki/__tests__/fake-study-detector.test.ts:113:  it("weak verdict returns a concrete upgrade command", () => {
+src/lib/eblocki/__tests__/fake-study-detector.test.ts:115:    expect(r.upgradeCommand.length).toBeGreaterThan(10);
+src/lib/eblocki/__tests__/fake-study-detector.test.ts:116:    expect(r.upgradeCommand).toMatch(/memory|paragraph|notes|minute/i);
+src/lib/eblocki/__tests__/fake-study-detector.test.ts:119:  it("elite verdict returns an identity-evidence upgrade command", () => {
+src/lib/eblocki/__tests__/fake-study-detector.test.ts:123:    expect(r.upgradeCommand.length).toBeGreaterThan(10);
+src/lib/eblocki/__tests__/first-proof.test.ts:91:      nextUpgrade: "Add one authority next time.",
+src/lib/eblocki/__tests__/first-proof.test.ts:98:    expect(result.nextUpgrade).toEqual(expect.any(String));
+src/lib/eblocki/__tests__/next-upgrade-extract.test.ts:2:import { extractNextUpgrade, NEXT_UPGRADE_MAX_CHARS } from "../next-upgrade-extract";
+src/lib/eblocki/__tests__/next-upgrade-extract.test.ts:4:describe("extractNextUpgrade", () => {
+src/lib/eblocki/__tests__/next-upgrade-extract.test.ts:5:  it("returns explicit nextUpgrade when short", () => {
+src/lib/eblocki/__tests__/next-upgrade-extract.test.ts:6:    expect(extractNextUpgrade({ nextUpgrade: "Ship the fix and run tests." }))
+src/lib/eblocki/__tests__/next-upgrade-extract.test.ts:10:  it("extracts the actual Next upgrade line from a long content body", () => {
+src/lib/eblocki/__tests__/next-upgrade-extract.test.ts:14:Next upgrade: Fix specificity propagation into Proof Action card.
+src/lib/eblocki/__tests__/next-upgrade-extract.test.ts:16:    const out = extractNextUpgrade({ content });
+src/lib/eblocki/__tests__/next-upgrade-extract.test.ts:21:  it("prefers embedded Next upgrade line even if nextUpgrade field is a paste of the artifact body", () => {
+src/lib/eblocki/__tests__/next-upgrade-extract.test.ts:23:Next upgrade: Implement composer specificity guard.
+src/lib/eblocki/__tests__/next-upgrade-extract.test.ts:25:    const out = extractNextUpgrade({ nextUpgrade: paste });
+src/lib/eblocki/__tests__/next-upgrade-extract.test.ts:31:    const out = extractNextUpgrade({ nextUpgrade: long });
+src/lib/eblocki/__tests__/next-upgrade-extract.test.ts:32:    expect(out.length).toBeLessThanOrEqual(NEXT_UPGRADE_MAX_CHARS);
+src/lib/eblocki/__tests__/next-upgrade-extract.test.ts:37:    expect(extractNextUpgrade({ fallback: "Next upgrade default." }))
+src/lib/eblocki/__tests__/next-upgrade-extract.test.ts:38:      .toBe("Next upgrade default.");
+src/lib/eblocki/__tests__/next-upgrade-extract.test.ts:42:    expect(extractNextUpgrade({})).toMatch(/implementation or external test/i);
+src/lib/eblocki/__tests__/proof-scoring.test.ts:28:      nextUpgrade: "Implement the route guard and run tests.",
+src/lib/eblocki/__tests__/proof-scoring.test.ts:34:    expect(result.nextUpgrade).toMatch(/Implement|test/i);
+src/lib/eblocki/__tests__/proof-scoring.test.ts:44:      nextUpgrade: "Ship the corrected logic and show test result.",
+src/lib/eblocki/__tests__/proof-scoring.test.ts:58:      nextUpgrade: "When the answer contains a specific proof action, the Proof Action card should inherit it.",
+src/lib/eblocki/__tests__/proof-scoring.test.ts:66:  it("future intent in nextUpgrade does not satisfy implementation evidence", () => {
+src/lib/eblocki/__tests__/proof-scoring.test.ts:73:      nextUpgrade: "Will add file changes, tests added, and build result later.",
+src/lib/eblocki/__tests__/proof-scoring.test.ts:79:  it("verdict nextUpgrade does not include the full artifact body", () => {
+src/lib/eblocki/__tests__/proof-scoring.test.ts:81:      "\nNext upgrade: Fix specificity propagation into Proof Action card.\nAcceptance test: Proof Action card matches answer.";
+src/lib/eblocki/__tests__/proof-scoring.test.ts:88:      nextUpgrade: longBody,
+src/lib/eblocki/__tests__/proof-scoring.test.ts:90:    expect(result.nextUpgrade).toBe("Fix specificity propagation into Proof Action card.");
+src/lib/eblocki/__tests__/proof-scoring.test.ts:91:    expect(result.nextUpgrade).not.toMatch(/huge artifact body/);
+src/lib/eblocki/__tests__/proof-scoring.test.ts:103:      nextUpgrade: "ok",
+src/lib/eblocki/__tests__/proof-scoring.test.ts:111:      "I produced a visible artifact and attached it. Feedback awareness: I noticed the weak section. Next upgrade: tighten the opening.";
+src/lib/eblocki/__tests__/proof-scoring.test.ts:118:      nextUpgrade: "Tighten the opening paragraph.",
+src/lib/eblocki/__tests__/quest-personalisation.test.ts:75:  it("carries the operator's own next_upgrade into a quest", () => {
+src/lib/eblocki/__tests__/quest-personalisation.test.ts:85:          next_upgrade: "Add authority currency check to each rule statement",
+src/lib/eblocki/__tests__/quest-personalisation.test.ts:91:    expect(quests.some((q) => q.origin === "next_upgrade")).toBe(true);
+src/lib/eblocki/__tests__/stripe-environment.test.ts:10:  detectStripeModeFromKey,
+src/lib/eblocki/__tests__/stripe-environment.test.ts:11:  publicStripeErrorMessage,
+src/lib/eblocki/__tests__/stripe-environment.test.ts:12:  readStripeApiKeyForEnvironment,
+src/lib/eblocki/__tests__/stripe-environment.test.ts:13:  redactSensitiveStripeText,
+src/lib/eblocki/__tests__/stripe-environment.test.ts:15:} from "../../../../supabase/functions/_shared/stripe-config.ts";
+src/lib/eblocki/__tests__/stripe-environment.test.ts:29:    STRIPE_SANDBOX_API_KEY: fixtureKey("sk", "test"),
+src/lib/eblocki/__tests__/stripe-environment.test.ts:30:    STRIPE_LIVE_API_KEY: fixtureKey("sk", "live"),
+src/lib/eblocki/__tests__/stripe-environment.test.ts:62:describe("Stripe environment guard", () => {
+src/lib/eblocki/__tests__/stripe-environment.test.ts:63:  it("accepts sandbox checkout configuration with test-mode keys and prices", () => {
+src/lib/eblocki/__tests__/stripe-environment.test.ts:69:    expect(detectStripeModeFromKey(fixtureKey("pk", "test"))).toBe("test");
+src/lib/eblocki/__tests__/stripe-environment.test.ts:71:    expect(readStripeApiKeyForEnvironment(env, readEnv)).toBe(fixtureKey("sk", "test"));
+src/lib/eblocki/__tests__/stripe-environment.test.ts:73:    expect(() => assertLivemodeMatchesEnvironment(false, env, "Stripe price")).not.toThrow();
+src/lib/eblocki/__tests__/stripe-environment.test.ts:74:    expect(validateReturnUrl("http://localhost:8080/checkout/return", readEnv)).toBe(
+src/lib/eblocki/__tests__/stripe-environment.test.ts:75:      "http://localhost:8080/checkout/return",
+src/lib/eblocki/__tests__/stripe-environment.test.ts:79:  it("accepts live checkout configuration with live-mode keys and prices", () => {
+src/lib/eblocki/__tests__/stripe-environment.test.ts:85:    expect(detectStripeModeFromKey(fixtureKey("pk", "live"))).toBe("live");
+src/lib/eblocki/__tests__/stripe-environment.test.ts:87:    expect(readStripeApiKeyForEnvironment(env, readEnv)).toBe(fixtureKey("sk", "live"));
+src/lib/eblocki/__tests__/stripe-environment.test.ts:89:    expect(() => assertLivemodeMatchesEnvironment(true, env, "Stripe price")).not.toThrow();
+src/lib/eblocki/__tests__/stripe-environment.test.ts:90:    expect(validateReturnUrl("https://www.eblocki.space/checkout/return", readEnv)).toBe(
+src/lib/eblocki/__tests__/stripe-environment.test.ts:91:      "https://www.eblocki.space/checkout/return",
+src/lib/eblocki/__tests__/stripe-environment.test.ts:95:  it("rejects sandbox checkout configuration backed by a live secret", () => {
+src/lib/eblocki/__tests__/stripe-environment.test.ts:96:    const readEnv = baseEnv({ STRIPE_SANDBOX_API_KEY: fixtureKey("sk", "live") });
+src/lib/eblocki/__tests__/stripe-environment.test.ts:98:    expect(() => readStripeApiKeyForEnvironment("sandbox", readEnv)).toThrow(/require test mode/);
+src/lib/eblocki/__tests__/stripe-environment.test.ts:101:  it("rejects live checkout configuration backed by a test secret", () => {
+src/lib/eblocki/__tests__/stripe-environment.test.ts:104:      STRIPE_LIVE_API_KEY: fixtureKey("sk", "test"),
+src/lib/eblocki/__tests__/stripe-environment.test.ts:107:    expect(() => readStripeApiKeyForEnvironment("live", readEnv)).toThrow(/require live mode/);
+src/lib/eblocki/__tests__/stripe-environment.test.ts:116:    expect(() => readStripeApiKeyForEnvironment("sandbox", readEnv)).toThrow(
+src/lib/eblocki/__tests__/stripe-environment.test.ts:117:      /STRIPE_SANDBOX_API_KEY is not configured/,
+src/lib/eblocki/__tests__/stripe-environment.test.ts:119:    expect(() => validateReturnUrl("http://localhost:8080/checkout/return", readEnv)).toThrow(
+src/lib/eblocki/__tests__/stripe-environment.test.ts:124:  it("rejects missing price mapping before checkout session creation", () => {
+src/lib/eblocki/__tests__/stripe-environment.test.ts:131:    const source = readRepoFile("src/pages/CheckoutReturn.tsx");
+src/lib/eblocki/__tests__/stripe-environment.test.ts:150:    expect(source.match(/onConflict: "stripe_subscription_id"/g)).toHaveLength(2);
+src/lib/eblocki/__tests__/stripe-environment.test.ts:151:    expect(source.match(/\.eq\("stripe_subscription_id"/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
+src/lib/eblocki/__tests__/stripe-environment.test.ts:164:    const forbiddenClientEnv = /import\.meta\.env\.VITE_[A-Z0-9_]*(?:SERVICE_ROLE|WEBHOOK|SECRET|STRIPE_(?:SANDBOX|LIVE)|API_KEY|LOVABLE_API_KEY)/;
+src/lib/eblocki/__tests__/stripe-environment.test.ts:172:  it("redacts secrets and Stripe object identifiers from operational errors", () => {
+src/lib/eblocki/__tests__/stripe-environment.test.ts:178:    const redacted = redactSensitiveStripeText(message);
+src/lib/eblocki/__tests__/stripe-environment.test.ts:184:    expect(publicStripeErrorMessage(new Error(message), "Payment failed.")).toBe("Payment failed.");
+src/lib/eblocki/__tests__/system-forge.test.ts:121:    expect(verdict.nextUpgrade).toBeTruthy();
+src/lib/eblocki/__tests__/temporal-evidence-intelligence.test.ts:66:  it("detects a shallow proof loop and requires a depth upgrade", () => {
+src/lib/eblocki/__tests__/user-facing-copy.test.ts:24:    expect(plainVerdictLabel("moderate", 6)).toBe("Needs upgrade");
+src/lib/eblocki/__tests__/user-facing-copy.test.ts:36:    const weak = proofResultCopy({ strength: "weak", score: 3, nextUpgrade: "Add a visible paragraph." });
+src/lib/eblocki/__tests__/user-facing-copy.test.ts:43:    expect(first.headline).toBe("Proof submitted. Needs upgrade.");
+src/lib/eblocki/__tests__/user-facing-copy.test.ts:46:    const strong = proofResultCopy({ strength: "strong", score: 8, nextUpgrade: "Use the same standard tomorrow." });
+src/lib/eblocki/__tests__/user-facing-copy.test.ts:98:      missingStandard: "Missing product-system standard: actual output evidence, corrected logic, implementation path, measurable test, and next upgrade.",
+src/lib/eblocki/__tests__/user-facing-copy.test.ts:99:      nextUpgrade: "Run verification and document the before/after behavior.",
+src/lib/eblocki/__tests__/user-facing-copy.test.ts:119:      missingStandard: "Missing general proof standard: visible artifact, applied detail, feedback awareness, and next upgrade.",
+src/lib/eblocki/__tests__/user-facing-copy.test.ts:120:      nextUpgrade: "Add one concrete example and the correction you will test next.",
+src/lib/eblocki/__tests__/user-facing-copy.test.ts:127:    expect(result?.details.countStatus).toBe("Needs upgrade");
+src/lib/eblocki/__tests__/user-facing-copy.test.ts:137:      missingStandard: "Missing general proof standard: visible artifact, applied detail, feedback awareness, and next upgrade.",
+src/lib/eblocki/__tests__/user-facing-copy.test.ts:152:      nextUpgrade: "Repeat the standard tomorrow.",
+src/lib/eblocki/__tests__/user-facing-copy.test.ts:164:      missingStandard: "Missing general proof standard: visible artifact and next upgrade.",
+src/lib/eblocki/__tests__/user-facing-copy.test.ts:181:      nextUpgrade: "Repeat the standard.",
+src/lib/eblocki/__tests__/user-facing-copy.test.ts:190:      nextUpgrade: "Repeat the standard.",
+src/lib/eblocki/__tests__/user-facing-copy.test.ts:201:      nextUpgrade: "Submit an accepted_strong artifact.",
+src/lib/eblocki/__tests__/user-facing-copy.test.ts:224:      nextUpgrade: "Rewrite the OpenAI retrieval prompt.",
+src/lib/eblocki/__tests__/user-facing-copy.test.ts:241:      nextUpgrade: "Repeat the standard.",
+src/lib/eblocki/__tests__/user-facing-copy.test.ts:260:      nextUpgrade: "Add one visible correction.",
+src/lib/eblocki/access-level.ts:4: * Source of truth for paid access remains the backend (Stripe webhook /
+src/lib/eblocki/analytics.ts:61:  | "upgrade_cta_shown"
+src/lib/eblocki/analytics.ts:62:  | "upgrade_clicked"
+src/lib/eblocki/analytics.ts:71:  "quality", "proof_len", "has_upgrade", "has_hard",
+src/lib/eblocki/coach-router.ts:298:    action: "Submit one concrete artifact that proves the action happened and names the next upgrade.",
+src/lib/eblocki/coach-router.ts:299:    requiredArtifact: "One visible artifact with applied detail, feedback awareness, and next upgrade.",
+src/lib/eblocki/dashboard-view-model.ts:15:  next_upgrade?: string | null;
+src/lib/eblocki/dashboard-view-model.ts:224:  return preview.nextUpgrade;
+src/lib/eblocki/dashboard-view-model.ts:297:    topPending?.title ?? (hasProof ? proofPreview.nextUpgrade : "Submit one measurable artifact to activate the command layer."),
+src/lib/eblocki/default-modes.ts:21:  "Bottom Line Up Front → Analysis → Actionable System → HD/Elite Upgrade";
+src/lib/eblocki/default-modes.ts:63:      "A timed legal answer with verified authority, precise fact application, counterargument, and corrected upgrade",
+src/lib/eblocki/default-modes.ts:185:      "A shift review showing script tested, objection handled, GSE attached, and next sales upgrade defined",
+src/lib/eblocki/default-modes.ts:244:      "A completed artifact plus reflection and next upgrade",
+src/lib/eblocki/default-modes.ts:256:        "next upgrade",
+src/lib/eblocki/default-modes.ts:477:      "A proof cycle showing output, feedback, correction, and next upgrade",
+src/lib/eblocki/default-modes.ts:486:        "next upgrade",
+src/lib/eblocki/domain-standards.ts:18:  nextUpgrade: string;
+src/lib/eblocki/domain-standards.ts:58:    nextUpgrade: "Add authority and fact-specific application before polishing style.",
+src/lib/eblocki/domain-standards.ts:89:    nextUpgrade: "Convert verified source-bank entries into one issue matrix before writing IRAC.",
+src/lib/eblocki/domain-standards.ts:114:    nextUpgrade: "Start the first executable artifact instead of expanding the plan.",
+src/lib/eblocki/domain-standards.ts:125:      "next upgrade defined",
+src/lib/eblocki/domain-standards.ts:133:      "next upgrade defined",
+src/lib/eblocki/domain-standards.ts:135:    missingStandard: "Missing product-system standard: actual output evidence, corrected logic, implementation path, measurable test, and next upgrade.",
+src/lib/eblocki/domain-standards.ts:137:    nextUpgrade: "Implement or test the corrected logic before claiming identity-level progress.",
+src/lib/eblocki/domain-standards.ts:162:    nextUpgrade: "Run verification and document the before/after behavior.",
+src/lib/eblocki/domain-standards.ts:167:    criteria: ["visible artifact", "applied detail", "feedback awareness", "next upgrade"],
+src/lib/eblocki/domain-standards.ts:168:    requiredEvidence: ["visible artifact", "applied detail", "feedback awareness", "next upgrade"],
+src/lib/eblocki/domain-standards.ts:169:    missingStandard: "Missing general proof standard: visible artifact, applied detail, feedback awareness, and next upgrade.",
+src/lib/eblocki/domain-standards.ts:171:    nextUpgrade: "Make the artifact more concrete and attach a measurable correction.",
+src/lib/eblocki/fake-study-detector.ts:6: * Proof Upgrade Command.
+src/lib/eblocki/fake-study-detector.ts:26:  upgradeCommand: string;
+src/lib/eblocki/fake-study-detector.ts:53:  weak: "You touched the material, but did not prove command of it. Upgrade required.",
+src/lib/eblocki/fake-study-detector.ts:59:const UPGRADE_BY_SIGNAL: Partial<Record<StudySignal, string>> = {
+src/lib/eblocki/fake-study-detector.ts:82:const DEFAULT_UPGRADE: Record<StudyVerdict, string> = {
+src/lib/eblocki/fake-study-detector.ts:203:  const upgradeCommand = UPGRADE_BY_SIGNAL[signal] ?? DEFAULT_UPGRADE[verdict];
+src/lib/eblocki/fake-study-detector.ts:210:    upgradeCommand,
+src/lib/eblocki/law-mastery.ts:24:  "Upgrade",
+src/lib/eblocki/mode-progress.ts:22:  suggestedUpgrade: string;
+src/lib/eblocki/mode-progress.ts:92:  let suggestedUpgrade = "Increase proof velocity with one artifact this week.";
+src/lib/eblocki/mode-progress.ts:94:    suggestedUpgrade = "Submit the first proof artifact for this mode.";
+src/lib/eblocki/mode-progress.ts:96:    suggestedUpgrade = "Complete one pending Proof Contract.";
+src/lib/eblocki/mode-progress.ts:98:    suggestedUpgrade = "Improve proof quality with reflection and next upgrade.";
+src/lib/eblocki/mode-progress.ts:100:    suggestedUpgrade = "Create one strong artifact using domain-specific structure.";
+src/lib/eblocki/mode-progress.ts:118:    suggestedUpgrade,
+src/lib/eblocki/mode-scoring.ts:78:      test: (p) => /\b(attach|premium|upgrade|gse|warranty|protection)\b/i.test(p.content ?? ""),
+src/lib/eblocki/mode-templates.ts:71:      title: "Upgrade one weak answer",
+src/lib/eblocki/mode-templates.ts:142:      description: "Pick a base product and write one angle that justifies the upgrade in customer language.",
+src/lib/eblocki/next-upgrade-extract.ts:2: * Extract the actual "next upgrade" line from proof artifact inputs.
+src/lib/eblocki/next-upgrade-extract.ts:5: *   1. Explicit `nextUpgrade` field (cleaned + capped). If that field is
+src/lib/eblocki/next-upgrade-extract.ts:6: *      itself a long paste, prefer any embedded "Next upgrade:" line.
+src/lib/eblocki/next-upgrade-extract.ts:7: *   2. A "Next upgrade:" or "Next required proof:" line inside `content`.
+src/lib/eblocki/next-upgrade-extract.ts:8: *   3. The generated `fallback` (e.g. domain-standard upgrade).
+src/lib/eblocki/next-upgrade-extract.ts:12: * shows the entire artifact body in the Next Upgrade slot.
+src/lib/eblocki/next-upgrade-extract.ts:15:export const NEXT_UPGRADE_MAX_CHARS = 280;
+src/lib/eblocki/next-upgrade-extract.ts:17:export interface NextUpgradeInput {
+src/lib/eblocki/next-upgrade-extract.ts:18:  nextUpgrade?: string | null;
+src/lib/eblocki/next-upgrade-extract.ts:24:function cap(value: string, max = NEXT_UPGRADE_MAX_CHARS): string {
+src/lib/eblocki/next-upgrade-extract.ts:32:  // Match a "Next upgrade:" / "Next required proof:" lead, then capture the
+src/lib/eblocki/next-upgrade-extract.ts:35:  const re = /(?:^|\n)\s*(?:next\s+upgrade|next\s+required\s+proof)\s*[:-]\s*([^\n]+(?:\n(?!\s*(?:[a-z][a-z0-9 _-]{2,30}\s*:|$))[^\n]+)*)/i;
+src/lib/eblocki/next-upgrade-extract.ts:41:export function extractNextUpgrade(input: NextUpgradeInput): string {
+src/lib/eblocki/next-upgrade-extract.ts:42:  const raw = (input.nextUpgrade ?? "").trim();
+src/lib/eblocki/next-upgrade-extract.ts:44:    // If the user pasted the whole artifact into the next-upgrade field,
+src/lib/eblocki/next-upgrade-extract.ts:45:    // prefer any embedded "Next upgrade:" line; otherwise just cap the raw text.
+src/lib/eblocki/product-matching.ts:123:  outcomeToTrack: "upgrade_clicked",
+src/lib/eblocki/proof-check.ts:52:  nextUpgrade: string;
+src/lib/eblocki/proof-check.ts:151:    "next upgrade defined": ["next", "upgrade"],
+src/lib/eblocki/proof-check.ts:166:    "next upgrade": ["next", "upgrade"],
+src/lib/eblocki/proof-check.ts:358:    nextUpgrade: standard.nextUpgrade,
+src/lib/eblocki/proof-check.ts:380:    nextUpgrade: "",
+src/lib/eblocki/proof-check.ts:423:    nextCommand: study.upgradeCommand || scoring.nextUpgrade || route.recommendedProofArtifact.action,
+src/lib/eblocki/proof-contract-alignment.ts:93:    evidenceStandard: recommended?.evidenceStandard ?? "visible artifact / applied detail / feedback awareness / next upgrade",
+src/lib/eblocki/proof-scoring.ts:3:import { extractNextUpgrade } from "./next-upgrade-extract";
+src/lib/eblocki/proof-scoring.ts:11:  nextUpgrade: string;
+src/lib/eblocki/proof-scoring.ts:31:    { keywords: ["premium", "upgrade", "better"], label: "premium pain" },
+src/lib/eblocki/proof-scoring.ts:48:    { keywords: ["next", "upgrade", "tomorrow"], label: "next upgrade" },
+src/lib/eblocki/proof-scoring.ts:98:  if (/\b(however|but|next time|upgrade|missed|i should have)\b/.test(text)) score += 1;
+src/lib/eblocki/proof-scoring.ts:107:  const nextUpgrade =
+src/lib/eblocki/proof-scoring.ts:114:  return { score, strength, feedback, nextUpgrade };
+src/lib/eblocki/proof-scoring.ts:133:  nextUpgrade?: string;
+src/lib/eblocki/proof-scoring.ts:140:  nextUpgrade: string;
+src/lib/eblocki/proof-scoring.ts:148:  eblocki: ["state", "proof", "artifact", "avoidance", "bottleneck", "friction", "upgrade", "control", "identity"],
+src/lib/eblocki/proof-scoring.ts:149:  product: ["issue", "output", "screen", "corrected logic", "implementation", "test", "acceptance", "route", "standard", "upgrade"],
+src/lib/eblocki/proof-scoring.ts:153:  general: ["proof", "reflection", "feedback", "upgrade", "action"],
+src/lib/eblocki/proof-scoring.ts:183:  const nextUpgrade = input.nextUpgrade?.trim() || "";
+src/lib/eblocki/proof-scoring.ts:190:  const combined = [title, artifactType, content, reflection, nextUpgrade].filter(Boolean).join("\n");
+src/lib/eblocki/proof-scoring.ts:199:  if (nextUpgrade.length >= 20) score += 1;
+src/lib/eblocki/proof-scoring.ts:206:  const hasCorrectionLanguage = /\b(correct|improve|revise|upgrade|next time|weakness|feedback|mistake|fix|implementation|test)\b/i.test(combined);
+src/lib/eblocki/proof-scoring.ts:214:    // or external test evidence. Aspirational language in `nextUpgrade` does
+src/lib/eblocki/proof-scoring.ts:231:  let suggestedUpgrade = "";
+src/lib/eblocki/proof-scoring.ts:235:    suggestedUpgrade = standard.missingStandard;
+src/lib/eblocki/proof-scoring.ts:238:    suggestedUpgrade = standard.nextUpgrade;
+src/lib/eblocki/proof-scoring.ts:241:    suggestedUpgrade = standard.nextUpgrade;
+src/lib/eblocki/proof-scoring.ts:243:    feedback = `Elite evidence against ${standard.label}. The artifact includes action, application, feedback, and a clear upgrade path.`;
+src/lib/eblocki/proof-scoring.ts:244:    suggestedUpgrade = "Preserve this standard and repeat it across the next proof cycle.";
+src/lib/eblocki/proof-scoring.ts:247:  const resolvedNextUpgrade = extractNextUpgrade({
+src/lib/eblocki/proof-scoring.ts:248:    nextUpgrade,
+src/lib/eblocki/proof-scoring.ts:251:    fallback: suggestedUpgrade,
+src/lib/eblocki/proof-scoring.ts:258:    nextUpgrade: resolvedNextUpgrade,
+src/lib/eblocki/proof-standard-preview.ts:23:  nextUpgrade: string;
+src/lib/eblocki/proof-standard-preview.ts:124:      nextUpgrade: standard.nextUpgrade,
+src/lib/eblocki/proof-standard-preview.ts:148:    nextUpgrade: standard.nextUpgrade,
+src/lib/eblocki/proof-week.ts:43:    label: "Upgrade quality",
+src/lib/eblocki/proof-week.ts:45:    proofRequired: "Feedback loop — the chosen artifact is revised and marked as upgraded.",
+src/lib/eblocki/quest-personalisation.ts:7: * `next_upgrade`, their momentum, and their calibration flags.
+src/lib/eblocki/quest-personalisation.ts:43:  next_upgrade?: string | null;
+src/lib/eblocki/quest-personalisation.ts:69:  | "next_upgrade"
+src/lib/eblocki/quest-personalisation.ts:121:  next_upgrade: "Unexecuted upgrades re-issue tomorrow at higher resistance and block new domains.",
+src/lib/eblocki/quest-personalisation.ts:129:  next_upgrade: "Re-describing the upgrade instead of executing it.",
+src/lib/eblocki/quest-personalisation.ts:345:/** Quest built from the operator's own last recorded upgrade instruction. */
+src/lib/eblocki/quest-personalisation.ts:346:function nextUpgradeQuest(
+src/lib/eblocki/quest-personalisation.ts:353:    .filter((p) => text(p.next_upgrade).length > 8)
+src/lib/eblocki/quest-personalisation.ts:362:  const upgrade = truncate(text(latest.next_upgrade), 180);
+src/lib/eblocki/quest-personalisation.ts:364:    title: `Execute your upgrade: ${truncate(upgrade, 60)}`,
+src/lib/eblocki/quest-personalisation.ts:365:    description: `Your last proof (“${truncate(text(latest.title) || "untitled proof", 60)}”) named this upgrade:\n\n${upgrade}\n\nDo exactly that today.`,
+src/lib/eblocki/quest-personalisation.ts:366:    why_it_matters: "You already diagnosed the gap. Unexecuted upgrades are intention, not evidence.",
+src/lib/eblocki/quest-personalisation.ts:367:    required_artifact: "The upgraded artifact, plus one line on what changed versus the previous version.",
+src/lib/eblocki/quest-personalisation.ts:376:    origin: "next_upgrade",
+src/lib/eblocki/quest-personalisation.ts:377:    personalisationReason: "Carried from the next_upgrade on your most recent proof.",
+src/lib/eblocki/quest-personalisation.ts:485: * Order matters: correction and carried upgrades outrank fresh work.
+src/lib/eblocki/quest-personalisation.ts:504:  push(nextUpgradeQuest(input.recentProofs, modes, band, input.dayKey));
+src/lib/eblocki/reflection-insights.ts:7: *   - completion_upgrade
+src/lib/eblocki/reflection-insights.ts:11: *   - common upgrade themes
+src/lib/eblocki/reflection-insights.ts:24:  completion_upgrade: string | null;
+src/lib/eblocki/reflection-insights.ts:36:  /** Top upgrade theme across upgrade answers, or null. */
+src/lib/eblocki/reflection-insights.ts:37:  topUpgradeTheme: string | null;
+src/lib/eblocki/reflection-insights.ts:79:    .filter((r) => r.completion_proof_text || r.completion_hard_part || r.completion_upgrade);
+src/lib/eblocki/reflection-insights.ts:87:           wordCount(r.completion_upgrade),
+src/lib/eblocki/reflection-insights.ts:96:  const topUpgradeTheme = topToken(reflections.map((r) => r.completion_upgrade));
+src/lib/eblocki/reflection-insights.ts:117:    topUpgradeTheme,
+src/lib/eblocki/system-forge-store.ts:40:  next_upgrade: string | null;
+src/lib/eblocki/system-forge-store.ts:117:      next_upgrade: input.evaluation.nextUpgrade,
+src/lib/eblocki/system-forge.ts:63:  nextUpgrade: string;
+src/lib/eblocki/system-forge.ts:101:      { criterion: "Upgrade", weak: "No next script exists.", strong: "A better explanation is ready for next shift." },
+src/lib/eblocki/system-forge.ts:166:      { criterion: "Progression", weak: "No next standard.", strong: "Next session has a measurable upgrade." },
+src/lib/eblocki/system-forge.ts:175:    firstCommand: "Produce one visible artifact in 20 minutes and write the next upgrade.",
+src/lib/eblocki/system-forge.ts:179:      { criterion: "Upgrade", weak: "No next standard.", strong: "The next command is sharper than the first." },
+src/lib/eblocki/system-forge.ts:235:    { day: "Day 7", focus: "Upgrade", command: "Raise one scoring standard and set next week's first command." },
+src/lib/eblocki/system-forge.ts:302:  const hasCorrection = /\b(correct|correction|weakness|missed|next time|upgrade|fix|improve)\b/i.test(content);
+src/lib/eblocki/system-forge.ts:317:    weakness = "Strong proof. The next upgrade is to repeat the standard under a tighter constraint.";
+src/lib/eblocki/system-forge.ts:325:    nextUpgrade: score.nextUpgrade,
+src/lib/eblocki/system-prompt.ts:12:4. HD/Elite Upgrade
+src/lib/eblocki/system-prompt.ts:28:  EBLOCKI: `MODE: EBLOCKI. Formula: Value → Standard → Behaviour → Proof → Feedback → Upgrade. Black Coffee Rule: do not define the target by what the user does NOT want — define the next proof artifact. Court of Evidence: every identity claim must face evidence.`,
+src/lib/eblocki/system-prompt.ts:29:  SPORT: `MODE: SPORT. Striker / false 9 / attacking forward profile: link-up intelligence, late box arrival, nuisance movement, defender manipulation, long-ball contests, energy management. Match review fields: Minutes / Goals/assists / Movement quality / Link-up quality / Pressing/defensive work / Best action / Worst repeated mistake / Next training focus / Elite upgrade.`,
+src/lib/eblocki/temporal-engine.ts:427:      command: "Upgrade the next artifact to STRONG. Add evidence, mechanism, evaluation.",
+src/lib/eblocki/temporal-engine.ts:490:      proofRequirement: "Maintain current cadence. No standard upgrade implied.",
+src/lib/eblocki/temporal-engine.ts:495:      opportunity: "Small upgrade per artifact compounds quickly across 30 days.",
+src/lib/eblocki/user-facing-copy.ts:4:export type PlainVerdictLabel = "Counted" | "Needs upgrade" | "Did not count yet";
+src/lib/eblocki/user-facing-copy.ts:23:  nextUpgrade?: string | null;
+src/lib/eblocki/user-facing-copy.ts:150:  if (rank >= 2 || (numeric != null && numeric >= 5)) return "Needs upgrade";
+src/lib/eblocki/user-facing-copy.ts:188:  if (verdict === "Needs upgrade") {
+src/lib/eblocki/user-facing-copy.ts:204:  if (standardLabel && verdict === "Needs upgrade") {
+src/lib/eblocki/user-facing-copy.ts:253:  nextUpgrade?: string | null;
+src/lib/eblocki/user-facing-copy.ts:259:  const nextUpgrade = input.nextUpgrade?.trim() || null;
+src/lib/eblocki/user-facing-copy.ts:280:      nextCommand: nextUpgrade,
+src/lib/eblocki/user-facing-copy.ts:281:      nextCommandReason: nextUpgrade ? "Upgrade the same artifact before starting another proof." : null,
+src/lib/eblocki/user-facing-copy.ts:282:      primaryLabel: "Upgrade proof",
+src/lib/eblocki/user-facing-copy.ts:292:      nextCommand: nextUpgrade,
+src/lib/eblocki/user-facing-copy.ts:293:      nextCommandReason: nextUpgrade ? "Upgrade the same artifact before starting another proof." : null,
+src/lib/eblocki/user-facing-copy.ts:294:      primaryLabel: "Upgrade proof",
+src/lib/eblocki/user-facing-copy.ts:299:  if (strength === "moderate" || verdict === "Needs upgrade") {
+src/lib/eblocki/user-facing-copy.ts:301:      headline: "Proof submitted. It needs one upgrade.",
+src/lib/eblocki/user-facing-copy.ts:302:      countStatus: "Needs upgrade",
+src/lib/eblocki/user-facing-copy.ts:304:      nextCommand: nextUpgrade,
+src/lib/eblocki/user-facing-copy.ts:305:      nextCommandReason: nextUpgrade ? "One concrete improvement can move this proof toward the standard." : null,
+src/lib/eblocki/user-facing-copy.ts:339:    nextCommand: nextUpgrade ? `Carry this into the next proof: ${nextUpgrade}` : "Open Today and take the next command.",
+src/lib/eblocki/user-facing-copy.ts:359:  const nextUpgrade = cleanPresentationText(input.nextUpgrade);
+src/lib/eblocki/user-facing-copy.ts:361:  const correction = nextUpgrade
+src/lib/eblocki/user-facing-copy.ts:363:        action: nextUpgrade,
+src/lib/eblocki/user-facing-copy.ts:475:  if (verdict === "Needs upgrade") {
+src/lib/eblocki/user-facing-copy.ts:479:      headline: "You filed proof, but it needs upgrade to count fully.",
+src/lib/eblocki/verdict-identity-impact.ts:41:          "Real progress, not yet at the strong standard. One clear upgrade closes the gap.",
+src/lib/eblocki/verdict-identity-impact.ts:49:          "This artifact meets the standard. Repeat this quality to lock in the upgrade.",
+src/lib/mcp/tools/get-proof-standard.ts:23:      next_upgrade: result.nextUpgrade,
+src/lib/mobile/purchases.ts:4:export const canPurchaseInCurrentRuntime = () => !isNative();
+src/lib/stripe.ts:1:import { loadStripe, type Stripe } from "@stripe/stripe-js";
+src/lib/stripe.ts:3:export type StripeEnv = "sandbox" | "live";
+src/lib/stripe.ts:8:  "Complete go-live in the Payments tab to enable production checkout.";
+src/lib/stripe.ts:10:export type StripeClientConfigStatus =
+src/lib/stripe.ts:11:  | { configured: true; environment: StripeEnv }
+src/lib/stripe.ts:14:export function getStripeClientConfigStatus(): StripeClientConfigStatus {
+src/lib/stripe.ts:21:function paymentsEnvironment(): StripeEnv {
+src/lib/stripe.ts:22:  const status = getStripeClientConfigStatus();
+src/lib/stripe.ts:27:let stripePromise: Promise<Stripe | null> | null = null;
+src/lib/stripe.ts:29:export function getStripe(): Promise<Stripe | null> {
+src/lib/stripe.ts:30:  if (!stripePromise) {
+src/lib/stripe.ts:32:    stripePromise = loadStripe(clientToken as string);
+src/lib/stripe.ts:34:  return stripePromise;
+src/lib/stripe.ts:37:export function getStripeEnvironment(): StripeEnv {
+src/lib/stripe.ts:42:  return getStripeClientConfigStatus().configured;
+src/pages/CheckoutReturn.tsx:1:import { canPurchaseInCurrentRuntime } from "@/lib/mobile/purchases";
+src/pages/CheckoutReturn.tsx:8:export default function CheckoutReturn() {
+src/pages/CheckoutReturn.tsx:9:  return canPurchaseInCurrentRuntime() ? <WebCheckoutReturn /> : <NativePlansUnavailable />;
+src/pages/CheckoutReturn.tsx:12:function WebCheckoutReturn() {
+src/pages/CheckoutReturn.tsx:42:    : "Stripe is delivering the confirmation. This usually takes a few seconds.";
+src/pages/Founder.tsx:1:import { canPurchaseInCurrentRuntime } from "@/lib/mobile/purchases";
+src/pages/Founder.tsx:25:  return canPurchaseInCurrentRuntime() ? <WebFounder /> : <NativePlansUnavailable />;
+src/pages/Founder.tsx:57:        <Link to="/pricing" className="font-mono text-xs text-muted-foreground hover:text-foreground">
+src/pages/Founder.tsx:58:          ← Back to pricing
+src/pages/ModeDetail.tsx:335:                      {a.next_upgrade && (
+src/pages/ModeDetail.tsx:337:                          <span className="text-foreground font-mono">Next upgrade:</span> {a.next_upgrade}
+src/pages/ModeDetail.tsx:386:              <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Next upgrade</span>
+src/pages/ModeDetail.tsx:387:              <p className="mt-2 text-sm">{progress.suggestedUpgrade}</p>
+src/pages/Modes.tsx:58:      "Concrete output with applied detail, feedback, and a next upgrade."],
+src/pages/Modes.tsx:60:      "A proof artifact that includes output, critique, correction, and next-level upgrade."],
+src/pages/Modes.tsx:62:      "Bottom Line Up Front → Analysis → Actionable System → HD/Elite Upgrade",
+src/pages/Modes.tsx:69:        "next upgrade",
+src/pages/Onboarding.tsx:89:      area.success || "A concrete artifact with applied detail, reflection, and a next upgrade.",
+src/pages/Onboarding.tsx:92:      `Elite evidence in ${area.name || "this area"} includes output, application, feedback, correction, and a next measurable upgrade.`,
+src/pages/Onboarding.tsx:95:      "Bottom Line Up Front → Analysis → Actionable System → HD/Elite Upgrade",
+src/pages/Onboarding.tsx:97:      custom: ["artifact produced", "applied detail", "feedback quality", "reflection", "next upgrade"],
+src/pages/Pricing.tsx:1:import { canPurchaseInCurrentRuntime } from "@/lib/mobile/purchases";
+src/pages/Pricing.tsx:8:import { StripeEmbeddedCheckout } from "@/components/StripeEmbeddedCheckout";
+src/pages/Pricing.tsx:10:import { PRICE_IDS, isPaymentsConfigured } from "@/lib/stripe";
+src/pages/Pricing.tsx:76:export default function Pricing() {
+src/pages/Pricing.tsx:77:  return canPurchaseInCurrentRuntime() ? <WebPricing /> : <NativePlansUnavailable />;
+src/pages/Pricing.tsx:80:function WebPricing() {
+src/pages/Pricing.tsx:84:  const [checkoutPriceId, setCheckoutPriceId] = useState<string | null>(null);
+src/pages/Pricing.tsx:87:  const startCheckout = (tier: Tier) => {
+src/pages/Pricing.tsx:88:    if (!canPurchaseInCurrentRuntime()) return;
+src/pages/Pricing.tsx:98:      navigate("/auth", { state: { from: "/pricing" } });
+src/pages/Pricing.tsx:108:    setCheckoutPriceId(priceId);
+src/pages/Pricing.tsx:114:        title="Pricing — Eblocki"
+src/pages/Pricing.tsx:116:        path="/pricing"
+src/pages/Pricing.tsx:195:                  onClick={() => startCheckout(tier)}
+src/pages/Pricing.tsx:224:          Prices in AUD. Secure payments via Stripe. Cancel anytime.{" "}
+src/pages/Pricing.tsx:230:      <Dialog open={!!checkoutPriceId} onOpenChange={(open) => !open && setCheckoutPriceId(null)}>
+src/pages/Pricing.tsx:233:            <DialogTitle className="font-mono">Checkout</DialogTitle>
+src/pages/Pricing.tsx:235:          {checkoutPriceId && user && (
+src/pages/Pricing.tsx:236:            <StripeEmbeddedCheckout
+src/pages/Pricing.tsx:237:              priceId={checkoutPriceId}
+src/pages/Pricing.tsx:240:              returnUrl={`${window.location.origin}/checkout/return?session_id={CHECKOUT_SESSION_ID}`}
+src/pages/Proof.tsx:41:import { extractNextUpgrade } from "@/lib/eblocki/next-upgrade-extract";
+src/pages/Proof.tsx:87:  nextUpgrade: string;
+src/pages/Proof.tsx:154:  score: { qualityScore: number; evidenceStrength: string; feedback: string; nextUpgrade: string }
+src/pages/Proof.tsx:275:  const [nextUpgrade, setNextUpgrade] = useState("");
+src/pages/Proof.tsx:445:    setNextUpgrade("");
+src/pages/Proof.tsx:512:        nextUpgrade,
+src/pages/Proof.tsx:554:          next_upgrade: nextUpgrade.trim() || score.nextUpgrade,
+src/pages/Proof.tsx:642:      const verdictNextUpgrade = extractNextUpgrade({
+src/pages/Proof.tsx:643:        nextUpgrade,
+src/pages/Proof.tsx:646:        fallback: score.nextUpgrade,
+src/pages/Proof.tsx:657:        nextUpgrade: verdictNextUpgrade,
+src/pages/Proof.tsx:884:        nextUpgrade: verdict.nextUpgrade,
+src/pages/Proof.tsx:1360:                    : "Optional details — reflection, next upgrade, proof tags, attachment"}
+src/pages/Proof.tsx:1367:            <div className={`${detailOpen || reflection || nextUpgrade || pressureFlag || transferFlag || attachment || linkedContractId ? "grid" : "hidden"} gap-3`}>
+src/pages/Proof.tsx:1414:                <Label htmlFor="proof-next-upgrade">Next upgrade</Label>
+src/pages/Proof.tsx:1416:                  id="proof-next-upgrade"
+src/pages/Proof.tsx:1417:                  value={nextUpgrade}
+src/pages/Proof.tsx:1418:                  onChange={(e) => setNextUpgrade(e.target.value)}
+src/pages/Proof.tsx:1717:                setNextUpgrade(presentation.correction?.action ?? "");
+src/pages/Proof.tsx:2133:      {artifact.next_upgrade && (
+src/pages/Proof.tsx:2135:          Next upgrade: {extractNextUpgrade({ nextUpgrade: artifact.next_upgrade, content: artifact.content })}
+src/pages/ResetPassword.tsx:90:      sub.subscription.unsubscribe();
+src/pages/Settings.tsx:21:import { UpgradeCard } from "@/components/eblocki/UpgradeCard";
+src/pages/Settings.tsx:160:  const exportAllData = async () => {
+src/pages/Settings.tsx:225:          <Toggle label="Default response structure (BLUF / Analysis / System / Upgrade)" checked={!!cfg.default_response_structure} onChange={(v) => setCfgField("default_response_structure", v)} />
+src/pages/Settings.tsx:383:            <Button variant="outline" onClick={exportAllData} disabled={exporting} className="justify-start">
+src/pages/Settings.tsx:403:        <UpgradeCard currentLevel={accessLevel} />
+src/pages/StartToday.tsx:60:            "Concrete artifact + applied detail + reflection + next upgrade.",
+src/pages/Systems.tsx:170:      toast({ title: "Proof submitted", description: "Next upgrade selected." });
+src/pages/Systems.tsx:372:                <p className="text-sm break-words" data-testid="system-forge-next-upgrade">
+src/pages/Systems.tsx:373:                  <span className="text-muted-foreground">Next upgrade: </span>
+src/pages/Systems.tsx:374:                  {lastEval.nextUpgrade}
+src/pages/Systems.tsx:458:                      {rep.next_upgrade && (
+src/pages/Systems.tsx:460:                          Next: {rep.next_upgrade}
+src/pages/Why.tsx:57:          what was produced, what made it harder than expected, and the upgrade for
+src/pages/Why.tsx:69:          forces you to name the friction, isolate the upgrade, and lock in
+src/pages/__tests__/NativeMonetisation.test.tsx:5:import Pricing from "@/pages/Pricing";
+src/pages/__tests__/NativeMonetisation.test.tsx:7:import CheckoutReturn from "@/pages/CheckoutReturn";
+src/pages/__tests__/NativeMonetisation.test.tsx:8:import { UpgradeCard } from "@/components/eblocki/UpgradeCard";
+src/pages/__tests__/NativeMonetisation.test.tsx:10:import { UpgradeGate } from "@/components/eblocki/UpgradeGate";
+src/pages/__tests__/NativeMonetisation.test.tsx:12:import { StripeEmbeddedCheckout } from "@/components/StripeEmbeddedCheckout";
+src/pages/__tests__/NativeMonetisation.test.tsx:15:const state = vi.hoisted(() => ({ runtime: "web", level: "free" as AccessLevel, invoke: vi.fn(), getStripe: vi.fn() }));
+src/pages/__tests__/NativeMonetisation.test.tsx:20:vi.mock("@/lib/stripe", async (original) => ({ ...await original<object>(), isPaymentsConfigured: () => true, getStripeEnvironment: () => "sandbox", getStripe: state.getStripe }));
+src/pages/__tests__/NativeMonetisation.test.tsx:23:vi.mock("@stripe/react-stripe-js", () => ({
+src/pages/__tests__/NativeMonetisation.test.tsx:24:  EmbeddedCheckoutProvider: ({ options }: { options: { fetchClientSecret: () => Promise<string> } }) => <button onClick={() => void options.fetchClientSecret()}>Stripe session</button>,
+src/pages/__tests__/NativeMonetisation.test.tsx:25:  EmbeddedCheckout: () => null,
+src/pages/__tests__/NativeMonetisation.test.tsx:30:beforeEach(() => { state.runtime = "web"; state.level = "free"; vi.clearAllMocks(); state.invoke.mockResolvedValue({ data: { clientSecret: "secret", url: "https://billing.stripe.com/test" }, error: null }); vi.spyOn(window, "open").mockImplementation(() => null); });
+src/pages/__tests__/NativeMonetisation.test.tsx:33:it.each(["monthly", "yearly"])("web pricing starts %s Stripe checkout", async (interval) => {
+src/pages/__tests__/NativeMonetisation.test.tsx:34:  show(<Pricing />);
+src/pages/__tests__/NativeMonetisation.test.tsx:37:  fireEvent.click(screen.getByText("Stripe session"));
+src/pages/__tests__/NativeMonetisation.test.tsx:38:  await waitFor(() => expect(state.invoke).toHaveBeenCalledWith("create-checkout", { body: expect.objectContaining({ priceId: `pro_${interval}`, userId: "test-user", environment: "sandbox" }) }));
+src/pages/__tests__/NativeMonetisation.test.tsx:40:it.each(["pro", "founder"] as const)("web %s billing opens the portal", async (level) => {
+src/pages/__tests__/NativeMonetisation.test.tsx:43:  await waitFor(() => expect(window.open).toHaveBeenCalledWith("https://billing.stripe.com/test", "_blank", "noopener,noreferrer"));
+src/pages/__tests__/NativeMonetisation.test.tsx:45:it("web upgrade card retains its billing action", async () => {
+src/pages/__tests__/NativeMonetisation.test.tsx:46:  show(<UpgradeCard currentLevel="pro" />); fireEvent.click(screen.getByText("Manage subscription"));
+src/pages/__tests__/NativeMonetisation.test.tsx:47:  await waitFor(() => expect(state.invoke).toHaveBeenCalledWith("create-portal-session", expect.anything()));
+src/pages/__tests__/NativeMonetisation.test.tsx:50:describe.each(["ios", "android"])("%s purchase freeze", (runtime) => {
+src/pages/__tests__/NativeMonetisation.test.tsx:52:  it.each([["/pricing", Pricing], ["/founder", Founder], ["/checkout/return", CheckoutReturn]] as const)("direct %s navigation is safe", (path, Page) => {
+src/pages/__tests__/NativeMonetisation.test.tsx:54:    expect(screen.getByText("Plans are not available for purchase in this mobile release.")).toBeInTheDocument();
+src/pages/__tests__/NativeMonetisation.test.tsx:58:    expect(state.invoke).not.toHaveBeenCalled(); expect(state.getStripe).not.toHaveBeenCalled();
+src/pages/__tests__/NativeMonetisation.test.tsx:60:  it.each(["free", "pro", "founder"] as const)("%s has no upgrade or billing actions and retains access display", (level) => {
+src/pages/__tests__/NativeMonetisation.test.tsx:62:    show(<><UpgradeCard currentLevel={level} /><BillingCard /></>);
+src/pages/__tests__/NativeMonetisation.test.tsx:67:  it("blocks an independently mounted Stripe checkout", () => {
+src/pages/__tests__/NativeMonetisation.test.tsx:68:    const { container } = show(<StripeEmbeddedCheckout priceId="pro_monthly" returnUrl="https://example.com" />);
+src/pages/__tests__/NativeMonetisation.test.tsx:69:    expect(container).toBeEmptyDOMElement(); expect(state.getStripe).not.toHaveBeenCalled(); expect(state.invoke).not.toHaveBeenCalled();
+src/pages/__tests__/NativeMonetisation.test.tsx:72:    show(<UpgradeGate feature="court_of_evidence" accessLevel={level}><p>Existing feature</p></UpgradeGate>);
+src/pages/legal/AIDisclosure.tsx:19:        <li>Proof artifact verdicts — score, feedback, suggested upgrade.</li>
+supabase/config.toml:6:[functions.create-checkout]
+supabase/config.toml:9:[functions.create-portal-session]
+supabase/functions/_shared/stripe-config.ts:1:export type StripeEnv = "sandbox" | "live";
+supabase/functions/_shared/stripe-config.ts:2:export type StripeMode = "test" | "live";
+supabase/functions/_shared/stripe-config.ts:5:export class StripeConfigError extends Error {
+supabase/functions/_shared/stripe-config.ts:6:  readonly code = "stripe_config_error";
+supabase/functions/_shared/stripe-config.ts:10:    this.name = "StripeConfigError";
+supabase/functions/_shared/stripe-config.ts:14:export const STRIPE_PRICE_LOOKUP_KEYS = [
+supabase/functions/_shared/stripe-config.ts:20:export type StripePriceLookupKey = (typeof STRIPE_PRICE_LOOKUP_KEYS)[number];
+supabase/functions/_shared/stripe-config.ts:22:const PRICE_LOOKUP_SET = new Set<string>(STRIPE_PRICE_LOOKUP_KEYS);
+supabase/functions/_shared/stripe-config.ts:24:export function parseStripeEnvironment(value: unknown, label = "environment"): StripeEnv {
+supabase/functions/_shared/stripe-config.ts:26:  throw new StripeConfigError(`${label} must be sandbox or live.`);
+supabase/functions/_shared/stripe-config.ts:29:export function stripeModeForEnvironment(env: StripeEnv): StripeMode {
+supabase/functions/_shared/stripe-config.ts:33:export function detectStripeModeFromKey(value: string | null | undefined): StripeMode | "unknown" {
+supabase/functions/_shared/stripe-config.ts:42:  if (!value) throw new StripeConfigError(`${key} is not configured.`);
+supabase/functions/_shared/stripe-config.ts:48:  env: StripeEnv,
+supabase/functions/_shared/stripe-config.ts:50:): StripeMode | "unknown" {
+supabase/functions/_shared/stripe-config.ts:51:  const actual = detectStripeModeFromKey(keyValue);
+supabase/functions/_shared/stripe-config.ts:52:  const expected = stripeModeForEnvironment(env);
+supabase/functions/_shared/stripe-config.ts:54:    throw new StripeConfigError(
+supabase/functions/_shared/stripe-config.ts:61:export function readStripeApiKeyForEnvironment(env: StripeEnv, readEnv: EnvReader): string {
+supabase/functions/_shared/stripe-config.ts:62:  const keyName = env === "sandbox" ? "STRIPE_SANDBOX_API_KEY" : "STRIPE_LIVE_API_KEY";
+supabase/functions/_shared/stripe-config.ts:68:export function readWebhookSecretForEnvironment(env: StripeEnv, readEnv: EnvReader): string {
+supabase/functions/_shared/stripe-config.ts:78:): StripeEnv {
+supabase/functions/_shared/stripe-config.ts:79:  const requestedEnv = parseStripeEnvironment(requested);
+supabase/functions/_shared/stripe-config.ts:80:  const expectedEnv = parseStripeEnvironment(
+supabase/functions/_shared/stripe-config.ts:85:    throw new StripeConfigError(
+supabase/functions/_shared/stripe-config.ts:92:export function assertAllowedPriceLookupKey(value: string): asserts value is StripePriceLookupKey {
+supabase/functions/_shared/stripe-config.ts:94:    throw new StripeConfigError("Payment price is not configured for checkout.");
+supabase/functions/_shared/stripe-config.ts:100:  env: StripeEnv,
+supabase/functions/_shared/stripe-config.ts:104:    throw new StripeConfigError(`${label} is missing Stripe mode metadata.`);
+supabase/functions/_shared/stripe-config.ts:108:    throw new StripeConfigError(
+supabase/functions/_shared/stripe-config.ts:116:  env: StripeEnv,
+supabase/functions/_shared/stripe-config.ts:123:    throw new StripeConfigError("returnUrl is required.");
+supabase/functions/_shared/stripe-config.ts:130:    throw new StripeConfigError("returnUrl must be an absolute URL.");
+supabase/functions/_shared/stripe-config.ts:139:    throw new StripeConfigError("returnUrl origin is not allowed for this payment environment.");
+supabase/functions/_shared/stripe-config.ts:145:export function redactSensitiveStripeText(value: unknown): string {
+supabase/functions/_shared/stripe-config.ts:154:export function publicStripeErrorMessage(error: unknown, fallback: string): string {
+supabase/functions/_shared/stripe-config.ts:155:  if (error instanceof StripeConfigError) return redactSensitiveStripeText(error.message);
+supabase/functions/_shared/stripe.ts:2:import Stripe from "https://esm.sh/stripe@22.0.2";
+supabase/functions/_shared/stripe.ts:5:  readStripeApiKeyForEnvironment,
+supabase/functions/_shared/stripe.ts:7:  type StripeEnv,
+supabase/functions/_shared/stripe.ts:8:} from "./stripe-config.ts";
+supabase/functions/_shared/stripe.ts:10:export type { StripeEnv } from "./stripe-config.ts";
+supabase/functions/_shared/stripe.ts:12:const GATEWAY_STRIPE_BASE = "https://connector-gateway.lovable.dev/stripe";
+supabase/functions/_shared/stripe.ts:15:export function getConnectionApiKey(env: StripeEnv): string {
+supabase/functions/_shared/stripe.ts:16:  return readStripeApiKeyForEnvironment(env, readDenoEnv);
+supabase/functions/_shared/stripe.ts:19:export function createStripeClient(env: StripeEnv): Stripe {
+supabase/functions/_shared/stripe.ts:23:  return new Stripe(connectionApiKey, {
+supabase/functions/_shared/stripe.ts:25:    httpClient: Stripe.createFetchHttpClient((input, init) => {
+supabase/functions/_shared/stripe.ts:26:      const stripeUrl = input instanceof Request ? input.url : input.toString();
+supabase/functions/_shared/stripe.ts:27:      const gatewayUrl = stripeUrl.replace("https://api.stripe.com", GATEWAY_STRIPE_BASE);
+supabase/functions/_shared/stripe.ts:44:  env: StripeEnv,
+supabase/functions/_shared/stripe.ts:46:  const signature = req.headers.get("stripe-signature");
+supabase/functions/coach/index.ts:60:      evidenceStandard: "specific product issue identified / evidence from actual output or screen / corrected logic proposed / implementation path stated / measurable test or acceptance criterion / next upgrade defined",
+supabase/functions/coach/index.ts:85:        : "visible artifact / applied detail / feedback awareness / next upgrade",
+supabase/functions/coach/index.ts:115:      evidenceStandard: "visible artifact / applied detail / feedback awareness / next upgrade",
+supabase/functions/coach/index.ts:128:    requiredArtifact: "One visible artifact with applied detail, feedback awareness, and next upgrade.",
+supabase/functions/coach/index.ts:129:    evidenceStandard: "visible artifact / applied detail / feedback awareness / next upgrade",
+supabase/functions/coach/index.ts:130:    action: "Submit one concrete artifact that proves the action happened and names the next upgrade.",
+supabase/functions/coach/index.ts:343:      "If evidence is weak, say exactly what would upgrade it.",
+supabase/functions/create-checkout/index.ts:2:import { type StripeEnv, createStripeClient } from "../_shared/stripe.ts";
+supabase/functions/create-checkout/index.ts:7:  publicStripeErrorMessage,
+supabase/functions/create-checkout/index.ts:8:  redactSensitiveStripeText,
+supabase/functions/create-checkout/index.ts:10:} from "../_shared/stripe-config.ts";
+supabase/functions/create-checkout/index.ts:15:  stripe: ReturnType<typeof createStripeClient>,
+supabase/functions/create-checkout/index.ts:22:    const found = await stripe.customers.search({
+supabase/functions/create-checkout/index.ts:29:    const existing = await stripe.customers.list({ email: options.email, limit: 1 });
+supabase/functions/create-checkout/index.ts:33:        await stripe.customers.update(customer.id, {
+supabase/functions/create-checkout/index.ts:40:  const created = await stripe.customers.create({
+supabase/functions/create-checkout/index.ts:64:    const stripe = createStripeClient(env);
+supabase/functions/create-checkout/index.ts:66:    const prices = await stripe.prices.list({ lookup_keys: [priceId] });
+supabase/functions/create-checkout/index.ts:68:    const stripePrice = prices.data.find((price) => price.lookup_key === priceId) ?? prices.data[0];
+supabase/functions/create-checkout/index.ts:69:    assertLivemodeMatchesEnvironment(stripePrice.livemode, env, "Stripe price");
+supabase/functions/create-checkout/index.ts:70:    if (stripePrice.lookup_key && stripePrice.lookup_key !== priceId) {
+supabase/functions/create-checkout/index.ts:73:    const isRecurring = stripePrice.type === "recurring";
+supabase/functions/create-checkout/index.ts:76:      ? await resolveOrCreateCustomer(stripe, { email: customerEmail, userId })
+supabase/functions/create-checkout/index.ts:81:      const productId = typeof stripePrice.product === "string"
+supabase/functions/create-checkout/index.ts:82:        ? stripePrice.product
+supabase/functions/create-checkout/index.ts:83:        : (stripePrice.product as any).id;
+supabase/functions/create-checkout/index.ts:84:      const product = await stripe.products.retrieve(productId);
+supabase/functions/create-checkout/index.ts:88:    const session = await stripe.checkout.sessions.create({
+supabase/functions/create-checkout/index.ts:89:      line_items: [{ price: stripePrice.id, quantity: quantity || 1 }],
+supabase/functions/create-checkout/index.ts:108:    console.error("create-checkout error:", redactSensitiveStripeText(e));
+supabase/functions/create-checkout/index.ts:109:    return new Response(JSON.stringify({ error: publicStripeErrorMessage(e, "Could not start checkout.") }), {
+supabase/functions/create-portal-session/index.ts:3:import { type StripeEnv, createStripeClient } from "../_shared/stripe.ts";
+supabase/functions/create-portal-session/index.ts:7:  publicStripeErrorMessage,
+supabase/functions/create-portal-session/index.ts:8:  redactSensitiveStripeText,
+supabase/functions/create-portal-session/index.ts:10:} from "../_shared/stripe-config.ts";
+supabase/functions/create-portal-session/index.ts:36:      .select("stripe_customer_id")
+supabase/functions/create-portal-session/index.ts:42:    if (!sub?.stripe_customer_id) throw new Error("No subscription found");
+supabase/functions/create-portal-session/index.ts:44:    const stripe = createStripeClient(env);
+supabase/functions/create-portal-session/index.ts:45:    const customer = await stripe.customers.retrieve(sub.stripe_customer_id);
+supabase/functions/create-portal-session/index.ts:46:    if ("deleted" in customer && customer.deleted) throw new Error("Stripe customer is deleted");
+supabase/functions/create-portal-session/index.ts:47:    assertLivemodeMatchesEnvironment((customer as any).livemode, env, "Stripe customer");
+supabase/functions/create-portal-session/index.ts:49:    const portal = await stripe.billingPortal.sessions.create({
+supabase/functions/create-portal-session/index.ts:50:      customer: sub.stripe_customer_id,
+supabase/functions/create-portal-session/index.ts:54:    return new Response(JSON.stringify({ url: portal.url }), {
+supabase/functions/create-portal-session/index.ts:59:    console.error("create-portal-session error:", redactSensitiveStripeText(e));
+supabase/functions/create-portal-session/index.ts:60:    return new Response(JSON.stringify({ error: publicStripeErrorMessage(e, "Could not open billing portal.") }), {
+supabase/functions/delete-account/index.ts:3:import { type StripeEnv, createStripeClient } from "../_shared/stripe.ts";
+supabase/functions/delete-account/index.ts:4:import { redactSensitiveStripeText } from "../_shared/stripe-config.ts";
+supabase/functions/delete-account/index.ts:10: *   1. Cancel any active Stripe subscriptions the user still has (per env)
+supabase/functions/delete-account/index.ts:23: * Stripe/storage errors are logged but never abort the auth-user delete —
+supabase/functions/delete-account/index.ts:48:    // 1. Cancel any active Stripe subscription. Grouped per environment
+supabase/functions/delete-account/index.ts:53:        .select("stripe_subscription_id, status, environment, cancel_at_period_end")
+supabase/functions/delete-account/index.ts:60:          const subId = row.stripe_subscription_id as string | null;
+supabase/functions/delete-account/index.ts:61:          const env = row.environment as StripeEnv | null;
+supabase/functions/delete-account/index.ts:63:          // One-time (Founder) purchases have no cancellable subscription.
+supabase/functions/delete-account/index.ts:67:            const stripe = createStripeClient(env);
+supabase/functions/delete-account/index.ts:68:            await stripe.subscriptions.cancel(subId);
+supabase/functions/delete-account/index.ts:72:              `[delete-account] stripe cancel failed (${env}):`,
+supabase/functions/delete-account/index.ts:73:              redactSensitiveStripeText(e),
+supabase/functions/mcp/index.ts:68:    nextUpgrade: "Add authority and fact-specific application before polishing style."
+supabase/functions/mcp/index.ts:99:    nextUpgrade: "Convert verified source-bank entries into one issue matrix before writing IRAC."
+supabase/functions/mcp/index.ts:124:    nextUpgrade: "Start the first executable artifact instead of expanding the plan."
+supabase/functions/mcp/index.ts:135:      "next upgrade defined"
+supabase/functions/mcp/index.ts:143:      "next upgrade defined"
+supabase/functions/mcp/index.ts:145:    missingStandard: "Missing product-system standard: actual output evidence, corrected logic, implementation path, measurable test, and next upgrade.",
+supabase/functions/mcp/index.ts:147:    nextUpgrade: "Implement or test the corrected logic before claiming identity-level progress."
+supabase/functions/mcp/index.ts:172:    nextUpgrade: "Run verification and document the before/after behavior."
+supabase/functions/mcp/index.ts:177:    criteria: ["visible artifact", "applied detail", "feedback awareness", "next upgrade"],
+supabase/functions/mcp/index.ts:178:    requiredEvidence: ["visible artifact", "applied detail", "feedback awareness", "next upgrade"],
+supabase/functions/mcp/index.ts:179:    missingStandard: "Missing general proof standard: visible artifact, applied detail, feedback awareness, and next upgrade.",
+supabase/functions/mcp/index.ts:181:    nextUpgrade: "Make the artifact more concrete and attach a measurable correction."
+supabase/functions/mcp/index.ts:455:    action: "Submit one concrete artifact that proves the action happened and names the next upgrade.",
+supabase/functions/mcp/index.ts:456:    requiredArtifact: "One visible artifact with applied detail, feedback awareness, and next upgrade.",
+supabase/functions/mcp/index.ts:524:    evidenceStandard: recommended?.evidenceStandard ?? "visible artifact / applied detail / feedback awareness / next upgrade",
+supabase/functions/mcp/index.ts:717:      nextUpgrade: standard.nextUpgrade,
+supabase/functions/mcp/index.ts:739:    nextUpgrade: standard.nextUpgrade,
+supabase/functions/mcp/index.ts:748:// src/lib/eblocki/next-upgrade-extract.ts
+supabase/functions/mcp/index.ts:749:var NEXT_UPGRADE_MAX_CHARS = 280;
+supabase/functions/mcp/index.ts:750:function cap(value, max = NEXT_UPGRADE_MAX_CHARS) {
+supabase/functions/mcp/index.ts:757:  const re = /(?:^|\n)\s*(?:next\s+upgrade|next\s+required\s+proof)\s*[:-]\s*([^\n]+(?:\n(?!\s*(?:[a-z][a-z0-9 _-]{2,30}\s*:|$))[^\n]+)*)/i;
+supabase/functions/mcp/index.ts:762:function extractNextUpgrade(input) {
+supabase/functions/mcp/index.ts:763:  const raw = (input.nextUpgrade ?? "").trim();
+supabase/functions/mcp/index.ts:784:  eblocki: ["state", "proof", "artifact", "avoidance", "bottleneck", "friction", "upgrade", "control", "identity"],
+supabase/functions/mcp/index.ts:785:  product: ["issue", "output", "screen", "corrected logic", "implementation", "test", "acceptance", "route", "standard", "upgrade"],
+supabase/functions/mcp/index.ts:789:  general: ["proof", "reflection", "feedback", "upgrade", "action"]
+supabase/functions/mcp/index.ts:814:  const nextUpgrade = input.nextUpgrade?.trim() || "";
+supabase/functions/mcp/index.ts:817:  const combined = [title, artifactType, content, reflection, nextUpgrade].filter(Boolean).join("\n");
+supabase/functions/mcp/index.ts:825:  if (nextUpgrade.length >= 20) score += 1;
+supabase/functions/mcp/index.ts:830:  const hasCorrectionLanguage = /\b(correct|improve|revise|upgrade|next time|weakness|feedback|mistake|fix|implementation|test)\b/i.test(combined);
+supabase/functions/mcp/index.ts:846:  let suggestedUpgrade = "";
+supabase/functions/mcp/index.ts:849:    suggestedUpgrade = standard.missingStandard;
+supabase/functions/mcp/index.ts:852:    suggestedUpgrade = standard.nextUpgrade;
+supabase/functions/mcp/index.ts:855:    suggestedUpgrade = standard.nextUpgrade;
+supabase/functions/mcp/index.ts:857:    feedback = `Elite evidence against ${standard.label}. The artifact includes action, application, feedback, and a clear upgrade path.`;
+supabase/functions/mcp/index.ts:858:    suggestedUpgrade = "Preserve this standard and repeat it across the next proof cycle.";
+supabase/functions/mcp/index.ts:860:  const resolvedNextUpgrade = extractNextUpgrade({
+supabase/functions/mcp/index.ts:861:    nextUpgrade,
+supabase/functions/mcp/index.ts:864:    fallback: suggestedUpgrade
+supabase/functions/mcp/index.ts:870:    nextUpgrade: resolvedNextUpgrade
+supabase/functions/mcp/index.ts:876:  weak: "You touched the material, but did not prove command of it. Upgrade required.",
+supabase/functions/mcp/index.ts:881:var UPGRADE_BY_SIGNAL = {
+supabase/functions/mcp/index.ts:903:var DEFAULT_UPGRADE = {
+supabase/functions/mcp/index.ts:997:  const upgradeCommand = UPGRADE_BY_SIGNAL[signal] ?? DEFAULT_UPGRADE[verdict];
+supabase/functions/mcp/index.ts:1003:    upgradeCommand,
+supabase/functions/mcp/index.ts:1088:    "next upgrade defined": ["next", "upgrade"]
+supabase/functions/mcp/index.ts:1103:    "next upgrade": ["next", "upgrade"]
+supabase/functions/mcp/index.ts:1237:    nextUpgrade: standard.nextUpgrade
+supabase/functions/mcp/index.ts:1258:    nextUpgrade: ""
+supabase/functions/mcp/index.ts:1297:    nextCommand: study.upgradeCommand || scoring.nextUpgrade || route.recommendedProofArtifact.action,
+supabase/functions/mcp/index.ts:1378:      next_upgrade: result.nextUpgrade
+supabase/functions/payments-webhook/index.ts:2:import { type StripeEnv, verifyWebhook, createStripeClient } from "../_shared/stripe.ts";
+supabase/functions/payments-webhook/index.ts:4:  StripeConfigError,
+supabase/functions/payments-webhook/index.ts:9:  redactSensitiveStripeText,
+supabase/functions/payments-webhook/index.ts:10:} from "../_shared/stripe-config.ts";
+supabase/functions/payments-webhook/index.ts:33:async function handleSubscriptionCreated(subscription: any, env: StripeEnv) {
+supabase/functions/payments-webhook/index.ts:34:  assertLivemodeMatchesEnvironment(subscription.livemode, env, "Stripe subscription");
+supabase/functions/payments-webhook/index.ts:42:  if (!priceId) throw new StripeConfigError("Subscription is missing price mapping.");
+supabase/functions/payments-webhook/index.ts:45:  if (!productId) throw new StripeConfigError("Subscription is missing product mapping.");
+supabase/functions/payments-webhook/index.ts:52:      stripe_subscription_id: subscription.id,
+supabase/functions/payments-webhook/index.ts:53:      stripe_customer_id: subscription.customer,
+supabase/functions/payments-webhook/index.ts:63:    { onConflict: "stripe_subscription_id" },
+supabase/functions/payments-webhook/index.ts:67:async function handleSubscriptionUpdated(subscription: any, env: StripeEnv) {
+supabase/functions/payments-webhook/index.ts:68:  assertLivemodeMatchesEnvironment(subscription.livemode, env, "Stripe subscription");
+supabase/functions/payments-webhook/index.ts:71:  if (!priceId) throw new StripeConfigError("Subscription is missing price mapping.");
+supabase/functions/payments-webhook/index.ts:74:  if (!productId) throw new StripeConfigError("Subscription is missing product mapping.");
+supabase/functions/payments-webhook/index.ts:89:    .eq("stripe_subscription_id", subscription.id)
+supabase/functions/payments-webhook/index.ts:93:async function handleSubscriptionDeleted(subscription: any, env: StripeEnv) {
+supabase/functions/payments-webhook/index.ts:94:  assertLivemodeMatchesEnvironment(subscription.livemode, env, "Stripe subscription");
+supabase/functions/payments-webhook/index.ts:98:    .eq("stripe_subscription_id", subscription.id)
+supabase/functions/payments-webhook/index.ts:102:// One-time (Founder lifetime) purchases: no subscription object, so we
+supabase/functions/payments-webhook/index.ts:103:// synthesise a row keyed on the checkout session id. status='active',
+supabase/functions/payments-webhook/index.ts:105:async function handleCheckoutCompleted(session: any, env: StripeEnv) {
+supabase/functions/payments-webhook/index.ts:106:  assertLivemodeMatchesEnvironment(session.livemode, env, "Checkout session");
+supabase/functions/payments-webhook/index.ts:111:    console.error("checkout.session.completed missing userId");
+supabase/functions/payments-webhook/index.ts:114:  const stripe = createStripeClient(env);
+supabase/functions/payments-webhook/index.ts:115:  const full = await stripe.checkout.sessions.retrieve(session.id, {
+supabase/functions/payments-webhook/index.ts:118:  assertLivemodeMatchesEnvironment(full.livemode, env, "Checkout session");
+supabase/functions/payments-webhook/index.ts:122:  if (!priceId) throw new StripeConfigError("Checkout session is missing price mapping.");
+supabase/functions/payments-webhook/index.ts:125:    throw new StripeConfigError("One-time checkout is not mapped to Founder access.");
+supabase/functions/payments-webhook/index.ts:127:  assertLivemodeMatchesEnvironment(price?.livemode, env, "Stripe price");
+supabase/functions/payments-webhook/index.ts:129:  if (!productId) throw new StripeConfigError("Checkout session is missing product mapping.");
+supabase/functions/payments-webhook/index.ts:134:      stripe_subscription_id: `onetime_${session.id}`,
+supabase/functions/payments-webhook/index.ts:135:      stripe_customer_id: session.customer as string,
+supabase/functions/payments-webhook/index.ts:145:    { onConflict: "stripe_subscription_id" },
+supabase/functions/payments-webhook/index.ts:154:      .select("stripe_subscription_id, price_id, status, cancel_at_period_end")
+supabase/functions/payments-webhook/index.ts:162:        typeof r.stripe_subscription_id === "string" &&
+supabase/functions/payments-webhook/index.ts:163:        !r.stripe_subscription_id.startsWith("onetime_"),
+supabase/functions/payments-webhook/index.ts:166:      await stripe.subscriptions.update(r.stripe_subscription_id as string, {
+supabase/functions/payments-webhook/index.ts:171:    console.error("Failed to cancel active Pro after Founder purchase:", redactSensitiveStripeText(e));
+supabase/functions/payments-webhook/index.ts:179:  let env: StripeEnv;
+supabase/functions/payments-webhook/index.ts:183:    console.error("Webhook environment error:", redactSensitiveStripeText(e));
+supabase/functions/payments-webhook/index.ts:204:      case "checkout.session.completed":
+supabase/functions/payments-webhook/index.ts:205:        await handleCheckoutCompleted(event.data.object, env);
+supabase/functions/payments-webhook/index.ts:216:    console.error("Webhook error:", redactSensitiveStripeText(e));
+supabase/functions/process-email-queue/index.ts:264:            unsubscribe_token: payload.unsubscribe_token,
+supabase/migrations/20260512165835_fab031cf-58ac-4454-829a-a6288defcd22.sql:70:  next_upgrade TEXT,
+supabase/migrations/20260513_personalised_user_modes.sql:33:  preferred_response_framework text default 'Bottom Line Up Front → Analysis → Actionable System → HD/Elite Upgrade',
+supabase/migrations/20260516175615_eb47303b-eeb9-41ff-afb4-1308d2a2dea5.sql:4:  ADD COLUMN IF NOT EXISTS completion_upgrade text;
+supabase/migrations/20260520031109_email_infra.sql:2:-- Creates the queue system, send log, send state, suppression, and unsubscribe
+supabase/migrations/20260520031109_email_infra.sql:26:-- can update a log record's status when a bounce/complaint/unsubscribe occurs.
+supabase/migrations/20260520031109_email_infra.sql:130:-- are never lost if the queue was dropped (extension upgrade, restore, etc.).
+supabase/migrations/20260520031109_email_infra.sql:207:-- Suppressed emails table (tracks unsubscribes, bounces, complaints)
+supabase/migrations/20260520031109_email_infra.sql:212:  reason TEXT NOT NULL CHECK (reason IN ('unsubscribe', 'bounce', 'complaint')),
+supabase/migrations/20260520031109_email_infra.sql:236:-- Email unsubscribe tokens table (one token per email address for unsubscribe links)
+supabase/migrations/20260520031109_email_infra.sql:238:CREATE TABLE IF NOT EXISTS public.email_unsubscribe_tokens (
+supabase/migrations/20260520031109_email_infra.sql:246:ALTER TABLE public.email_unsubscribe_tokens ENABLE ROW LEVEL SECURITY;
+supabase/migrations/20260520031109_email_infra.sql:250:    ON public.email_unsubscribe_tokens FOR SELECT
+supabase/migrations/20260520031109_email_infra.sql:257:    ON public.email_unsubscribe_tokens FOR INSERT
+supabase/migrations/20260520031109_email_infra.sql:264:    ON public.email_unsubscribe_tokens FOR UPDATE
+supabase/migrations/20260520031109_email_infra.sql:270:CREATE INDEX IF NOT EXISTS idx_unsubscribe_tokens_token ON public.email_unsubscribe_tokens(token);
+supabase/migrations/20260707090000_system_forge_v0.sql:40:  next_upgrade TEXT,
+supabase/migrations/20260708095545_cdce880d-2039-4e99-baa9-f02c96ce157a.sql:57:  next_upgrade TEXT,
+supabase/migrations/20260708161151_d975c7ae-9012-4aa7-897d-cf01baa694e5.sql:5:  stripe_subscription_id text not null unique,
+supabase/migrations/20260708161151_d975c7ae-9012-4aa7-897d-cf01baa694e5.sql:6:  stripe_customer_id text not null,
+supabase/migrations/20260708161151_d975c7ae-9012-4aa7-897d-cf01baa694e5.sql:19:CREATE INDEX idx_subscriptions_stripe_id ON public.subscriptions(stripe_subscription_id);
+supabase/migrations/20260710190000_profiles_subscription_columns.sql:2:-- The Stripe webhook edge function already writes to these columns via the
+supabase/migrations/20260710190000_profiles_subscription_columns.sql:8:  ADD COLUMN IF NOT EXISTS stripe_customer_id text;
+tests/e2e/README.md:28:- Submits a proof artifact and asserts verdict / weakness / next-upgrade render.
+tests/e2e/student-app.spec.ts:178:    await expect(page.locator("body")).not.toContainText("Production checkout");
+tests/e2e/system-forge.spec.ts:10: *  4. Submit a proof artifact → verdict / weakness / next upgrade appear.
+tests/e2e/system-forge.spec.ts:70:    // 6. Verdict block renders with weakness + next upgrade.
+tests/e2e/system-forge.spec.ts:73:    await expect(page.getByTestId("system-forge-next-upgrade")).toBeVisible();
+tools/eblocki_upgrade_audit.py:10:OUT = DOCS / "eblocki-python-upgrade-audit.md"
+tools/eblocki_upgrade_audit.py:11:JSON_OUT = DOCS / "eblocki-python-upgrade-audit.json"
+tools/eblocki_upgrade_audit.py:206:    md.append("# Eblocki Python Upgrade Audit\n")
+tools/eblocki_upgrade_audit.py:208:    md.append("BLUF: This report finds upgrade targets. It does not prove app readiness. Use it to guide narrow patches, then verify with npm and browser checks.\n")

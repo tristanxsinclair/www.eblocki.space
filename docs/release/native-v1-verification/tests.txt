@@ -1,0 +1,182 @@
+
+> vite_react_shadcn_ts@0.0.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /Users/tristansinclair/Desktop/www.eblocki.space
+
+(node:2238) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:2243) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:2240) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:2241) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:2242) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:2239) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:2244) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+stderr | src/components/eblocki/__tests__/TemporalEvidenceIntelligencePanel.test.tsx > TemporalEvidenceIntelligencePanel > renders an empty forecast without crashing
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ ✓ src/components/eblocki/__tests__/TemporalEvidenceIntelligencePanel.test.tsx (4 tests) 99ms
+stderr | src/components/eblocki/__tests__/TemporalCommandCard.test.tsx > TemporalCommandCard > renders forecast surface from a TemporalResult
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ ✓ src/components/eblocki/__tests__/TemporalCommandCard.test.tsx (4 tests) 83ms
+stderr | src/pages/__tests__/Landing.test.tsx > public Eblocki system > shows the student proof loop and profile-led system
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ ✓ src/pages/__tests__/Landing.test.tsx (1 test) 88ms
+stderr | src/pages/__tests__/Welcome.test.tsx > first-use welcome > saves the student's name, goal, and selected areas before opening Today
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+stderr | src/pages/__tests__/Dashboard.test.tsx > Dashboard daily evidence protocol > shows the complete command to proof to verdict sequence
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ ✓ src/pages/__tests__/Dashboard.test.tsx (6 tests) 117ms
+ ✓ src/pages/__tests__/Welcome.test.tsx (3 tests) 205ms
+stderr | src/pages/__tests__/NativeMonetisation.test.tsx > web pricing starts monthly Stripe checkout
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+(node:2259) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ✓ src/pages/__tests__/NativeMonetisation.test.tsx (27 tests) 308ms
+ ✓ src/lib/eblocki/__tests__/local-day.test.ts (6 tests) 36ms
+(node:2261) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:2262) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:2265) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:2266) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ✓ src/lib/eblocki/__tests__/dashboard-view-model.test.ts (11 tests) 32ms
+ ✓ src/lib/eblocki/__tests__/stripe-environment.test.ts (12 tests) 18ms
+ ✓ src/hooks/useSubscription.native.test.ts (18 tests) 988ms
+ ✓ src/lib/eblocki/__tests__/momentum.test.ts (8 tests) 39ms
+(node:2269) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ✓ src/lib/eblocki/__tests__/temporal-proof-link.test.ts (14 tests) 18ms
+stderr | src/pages/__tests__/Systems.test.tsx > Systems page > renders the System Forge hero and does not show the rebuild stub
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+(node:2271) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ✓ src/pages/__tests__/Systems.test.tsx (1 test) 93ms
+ ✓ src/hooks/useEntitlement.test.ts (2 tests) 22ms
+(node:2273) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ✓ src/lib/eblocki/__tests__/temporal-evidence-explanation.test.ts (12 tests) 8ms
+(node:2275) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:2276) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:2277) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ✓ src/lib/eblocki/__tests__/level-engine.test.ts (14 tests) 3ms
+ ✓ src/lib/eblocki/__tests__/proof-check.test.ts (10 tests) 14ms
+ ✓ src/lib/eblocki/__tests__/temporal-calibration.test.ts (13 tests) 11ms
+(node:2281) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:2282) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:2285) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ✓ src/lib/eblocki/__tests__/temporal-snapshot.test.ts (8 tests) 5ms
+ ✓ src/lib/eblocki/__tests__/fake-study-detector.test.ts (15 tests) 5ms
+ ✓ src/lib/eblocki/__tests__/proof-ui-tokens.test.ts (10 tests) 12ms
+(node:2287) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:2289) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ✓ src/lib/eblocki/__tests__/quest-personalisation.test.ts (19 tests) 8ms
+(node:2290) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ✓ src/lib/eblocki/__tests__/temporal-loop-audit.test.ts (7 tests) 10ms
+ ✓ src/lib/eblocki/__tests__/proof-contract-alignment.test.ts (4 tests) 7ms
+(node:2291) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:2295) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:2296) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ✓ src/lib/eblocki/__tests__/coach-engine.test.ts (12 tests) 6ms
+ ✓ src/lib/eblocki/__tests__/temporal-engine.test.ts (10 tests) 9ms
+ ✓ src/lib/eblocki/__tests__/proof-week.test.ts (7 tests) 12ms
+(node:2299) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ✓ src/lib/eblocki/__tests__/coach-response.test.ts (4 tests) 9ms
+(node:2301) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ✓ src/lib/eblocki/__tests__/system-forge.test.ts (9 tests) 7ms
+(node:2304) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:2303) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:2308) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:2307) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:2309) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ✓ src/lib/eblocki/__tests__/user-facing-copy.test.ts (22 tests) 10ms
+ ✓ src/lib/eblocki/__tests__/first-proof.test.ts (17 tests) 8ms
+ ✓ src/lib/eblocki/__tests__/proof-standard-preview.test.ts (7 tests) 7ms
+ ✓ src/lib/eblocki/__tests__/temporal-evidence-intelligence.test.ts (9 tests) 5ms
+ ✓ src/lib/eblocki/__tests__/next-upgrade-extract.test.ts (6 tests) 2ms
+(node:2313) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ✓ src/lib/eblocki/__tests__/law-mastery.test.ts (4 tests) 4ms
+(node:2315) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ✓ src/lib/eblocki/__tests__/integrity-rules.test.ts (11 tests) 4ms
+(node:2318) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:2321) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:2317) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:2320) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:2319) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ✓ src/lib/eblocki/__tests__/interest-signals.test.ts (7 tests) 5ms
+ ✓ src/lib/eblocki/__tests__/proof-scoring.test.ts (9 tests) 5ms
+ ✓ src/lib/eblocki/__tests__/analytics.test.ts (1 test) 6ms
+(node:2326) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ✓ src/lib/eblocki/__tests__/qa-checks.test.ts (5 tests) 4ms
+ ✓ src/lib/eblocki/__tests__/product-matching.test.ts (7 tests) 5ms
+ ✓ src/lib/eblocki/__tests__/domain-standards.test.ts (5 tests) 18ms
+(node:2329) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ✓ src/lib/eblocki/__tests__/mobile-disclosure.test.ts (7 tests) 2ms
+(node:2335) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:2331) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:2334) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:2333) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ✓ src/lib/eblocki/__tests__/verdict-identity-impact.test.ts (7 tests) 3ms
+ ✓ src/lib/eblocki/__tests__/build-info.test.ts (2 tests) 2ms
+ ✓ src/test/example.test.ts (1 test) 1ms
+ ✓ src/hooks/useWelcomeGate.test.ts (4 tests) 2ms
+
+ Test Files  47 passed (47)
+      Tests  402 passed (402)
+   Start at  08:45:45
+   Duration  5.56s (transform 1.25s, setup 2.83s, collect 4.27s, tests 2.36s, environment 18.14s, prepare 2.94s)
+

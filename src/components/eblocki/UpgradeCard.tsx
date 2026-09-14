@@ -1,3 +1,4 @@
+import { canPurchaseInCurrentRuntime } from "@/lib/mobile/purchases";
 import { useNavigate } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -5,7 +6,6 @@ import { CheckCircle2, Crown, Sparkles, Zap } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { haptics } from "@/hooks/useHaptics";
-import { Capacitor } from "@capacitor/core";
 import { type AccessLevel } from "@/lib/eblocki/access-level";
 import { getStripeEnvironment } from "@/lib/stripe";
 
@@ -48,11 +48,11 @@ interface UpgradeCardProps {
 }
 
 /**
- * Stripe-powered upgrade card. Calls the create-checkout edge function
- * and redirects to Stripe Checkout (or opens in-app browser on native).
+ * Web purchase and billing card. Native v1 does not render this card.
  */
 export function UpgradeCard({ currentLevel }: UpgradeCardProps) {
   const navigate = useNavigate();
+  if (!canPurchaseInCurrentRuntime()) return null;
 
   if (currentLevel === "founder") {
     return (
@@ -95,6 +95,7 @@ export function UpgradeCard({ currentLevel }: UpgradeCardProps) {
   }
 
   function handleCheckout(plan: "pro" | "founder") {
+    if (!canPurchaseInCurrentRuntime()) return;
     haptics.light();
     if (plan === "founder") {
       navigate("/founder");
@@ -105,6 +106,7 @@ export function UpgradeCard({ currentLevel }: UpgradeCardProps) {
   }
 
   async function handleManage() {
+    if (!canPurchaseInCurrentRuntime()) return;
     try {
       const { data, error } = await supabase.functions.invoke("create-portal-session", {
         body: {
@@ -114,11 +116,7 @@ export function UpgradeCard({ currentLevel }: UpgradeCardProps) {
       });
       if (error) throw error;
       if (data?.url) {
-        if (Capacitor.isNativePlatform()) {
-          window.open(data.url, "_system");
-        } else {
-          window.open(data.url, "_blank");
-        }
+        window.open(data.url, "_blank");
       } else {
         throw new Error("No portal URL returned");
       }

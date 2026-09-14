@@ -1,3 +1,4 @@
+import { canPurchaseInCurrentRuntime } from "@/lib/mobile/purchases";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/card";
@@ -13,7 +14,7 @@ export function BillingCard() {
   const [busy, setBusy] = useState(false);
 
   const openPortal = async () => {
-    if (!isPaymentsConfigured()) return;
+    if (!canPurchaseInCurrentRuntime() || !isPaymentsConfigured()) return;
     setBusy(true);
     try {
       const { data, error } = await supabase.functions.invoke("create-portal-session", {
@@ -36,6 +37,15 @@ export function BillingCard() {
   const nextRenewal = row?.current_period_end
     ? new Date(row.current_period_end).toLocaleDateString()
     : null;
+
+  if (!canPurchaseInCurrentRuntime()) {
+    return (
+      <Card className="panel p-4 md:p-5">
+        <span className="font-mono text-xs">Current access</span>
+        <h2 className="text-xl font-semibold mt-2">{loading ? "Loading…" : planLabel}</h2>
+      </Card>
+    );
+  }
 
   return (
     <Card className="panel p-4 md:p-5 space-y-4 max-w-full overflow-hidden">

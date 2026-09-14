@@ -1,3 +1,5 @@
+import { canPurchaseInCurrentRuntime } from "@/lib/mobile/purchases";
+import { NativePlansUnavailable } from "@/components/NativePlansUnavailable";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Crown, Mail, Check } from "lucide-react";
@@ -20,6 +22,10 @@ const BENEFITS = [
 ];
 
 export default function Founder() {
+  return canPurchaseInCurrentRuntime() ? <WebFounder /> : <NativePlansUnavailable />;
+}
+
+function WebFounder() {
   const { user } = useAuth();
 
   const subject = encodeURIComponent("Founder Access Application");

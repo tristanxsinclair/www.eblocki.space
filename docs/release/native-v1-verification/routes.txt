@@ -1,0 +1,16 @@
+
+> vite_react_shadcn_ts@0.0.0 smoke:routes
+> node scripts/route-smoke.mjs
+
+/ -> 200
+/auth -> 200
+/welcome -> 200
+/dashboard -> 200
+/today -> 200
+/profile -> 200
+/log -> 200
+/systems -> 200
+/proof -> 200
+/proof?first=1 -> 200
+/proof-week -> 200
+/start-today -> 200

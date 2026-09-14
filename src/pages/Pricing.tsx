@@ -1,3 +1,5 @@
+import { canPurchaseInCurrentRuntime } from "@/lib/mobile/purchases";
+import { NativePlansUnavailable } from "@/components/NativePlansUnavailable";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Check, Crown, Zap, Shield } from "lucide-react";
@@ -72,6 +74,10 @@ const TIERS: Tier[] = [
 ];
 
 export default function Pricing() {
+  return canPurchaseInCurrentRuntime() ? <WebPricing /> : <NativePlansUnavailable />;
+}
+
+function WebPricing() {
   const { user } = useAuth();
   const { accessLevel } = useSubscription();
   const navigate = useNavigate();
@@ -79,6 +85,7 @@ export default function Pricing() {
   const [proInterval, setProInterval] = useState<"monthly" | "yearly">("monthly");
 
   const startCheckout = (tier: Tier) => {
+    if (!canPurchaseInCurrentRuntime()) return;
     if (tier.id === "free") {
       navigate(user ? "/dashboard" : "/auth");
       return;

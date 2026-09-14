@@ -1,9 +1,15 @@
+import { canPurchaseInCurrentRuntime } from "@/lib/mobile/purchases";
+import { NativePlansUnavailable } from "@/components/NativePlansUnavailable";
 import { useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useSubscription } from "@/hooks/useSubscription";
 
 export default function CheckoutReturn() {
+  return canPurchaseInCurrentRuntime() ? <WebCheckoutReturn /> : <NativePlansUnavailable />;
+}
+
+function WebCheckoutReturn() {
   const [params] = useSearchParams();
   const sessionId = params.get("session_id");
   const { accessLevel, refresh, isActive } = useSubscription();

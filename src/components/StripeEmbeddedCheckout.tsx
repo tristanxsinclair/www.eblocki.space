@@ -1,3 +1,4 @@
+import { canPurchaseInCurrentRuntime } from "@/lib/mobile/purchases";
 import { EmbeddedCheckoutProvider, EmbeddedCheckout } from "@stripe/react-stripe-js";
 import { getStripe, getStripeEnvironment } from "@/lib/stripe";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,7 +11,10 @@ interface Props {
 }
 
 export function StripeEmbeddedCheckout({ priceId, customerEmail, userId, returnUrl }: Props) {
+  if (!canPurchaseInCurrentRuntime()) return null;
+
   const fetchClientSecret = async (): Promise<string> => {
+    if (!canPurchaseInCurrentRuntime()) throw new Error("Purchases unavailable in this runtime.");
     const { data, error } = await supabase.functions.invoke("create-checkout", {
       body: {
         priceId,
