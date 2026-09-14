@@ -1,3 +1,4 @@
+import { observedRequest } from "@/lib/mobile/runtime-diagnostics";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { startOfWeek } from "date-fns";
@@ -34,37 +35,37 @@ export function useStudentOverview() {
       if (!user) throw new Error("Sign in to load your day.");
       const [account, profile, areas, sheet, tasks, recent, week] =
         await Promise.all([
-          supabase
+          observedRequest("student-overview.account", supabase
             .from("profiles")
-            .select("full_name,email,access_level")
+            .select("full_name,email")
             .eq("id", user.id)
-            .maybeSingle(),
-          supabase
+            .maybeSingle()),
+          observedRequest("student-overview.profile", supabase
             .from("user_onboarding_profiles")
             .select("identity_summary,roles,goals,coaching_style,timezone")
             .eq("user_id", user.id)
-            .maybeSingle(),
-          supabase
+            .maybeSingle()),
+          observedRequest("student-overview.areas", supabase
             .from("user_modes")
             .select("mode_id,display_name,description")
             .eq("user_id", user.id)
             .eq("is_active", true)
-            .order("display_name"),
-          supabase
+            .order("display_name")),
+          observedRequest("student-overview.sheet", supabase
             .from("daily_control_sheets")
             .select("prime_objective,next_best_action")
             .eq("user_id", user.id)
             .eq("sheet_date", today)
-            .maybeSingle(),
-          supabase
+            .maybeSingle()),
+          observedRequest("student-overview.tasks", supabase
             .from("proof_commitments")
             .select("id,title,required_artifact,domain,due_date")
             .eq("user_id", user.id)
             .eq("status", "pending")
             .order("due_date", { ascending: true, nullsFirst: false })
             .order("created_at", { ascending: false })
-            .limit(5),
-          supabase
+            .limit(5)),
+          observedRequest("student-overview.recent", supabase
             .from("proof_artifacts")
             .select(
               "id,title,domain,evidence_strength,quality_score,created_at,next_upgrade",
@@ -72,15 +73,15 @@ export function useStudentOverview() {
             )
             .eq("user_id", user.id)
             .order("created_at", { ascending: false })
-            .limit(8),
-          supabase
+            .limit(8)),
+          observedRequest("student-overview.week", supabase
             .from("proof_artifacts")
             .select("created_at,evidence_strength,quality_score", {
               count: "exact",
             })
             .eq("user_id", user.id)
             .gte("created_at", weekStart.toISOString())
-            .order("created_at", { ascending: false }),
+            .order("created_at", { ascending: false })),
         ]);
       const error = [account, profile, areas, sheet, tasks, recent, week].find(
         (result) => result.error,

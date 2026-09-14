@@ -23,6 +23,9 @@ export interface SubscriptionState {
   refresh: () => Promise<void>;
 }
 
+// Each hook instance owns its channel; Supabase reuses a channel with the same topic.
+let subscriptionChannelSequence = 0;
+
 const ACTIVE_STATUSES = new Set(["active", "trialing", "past_due"]);
 
 function computeActive(row: SubscriptionRow | null): boolean {
@@ -72,7 +75,7 @@ export function useSubscription(): SubscriptionState {
     fetchRow();
     if (!user) return;
     const channel = supabase
-      .channel(`subs-${user.id}`)
+      .channel(`subs-${user.id}-${++subscriptionChannelSequence}`)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "subscriptions", filter: `user_id=eq.${user.id}` },

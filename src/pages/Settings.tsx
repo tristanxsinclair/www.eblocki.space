@@ -1,3 +1,4 @@
+import { observedRequest } from "@/lib/mobile/runtime-diagnostics";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -43,6 +44,8 @@ export default function Settings() {
   const [profile, setProfile] = useState<any>(null);
   const [modes, setModes] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadErrors, setLoadErrors] = useState<string[]>([]);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
   const [editingModeId, setEditingModeId] = useState<string | null>(null);
@@ -53,21 +56,29 @@ export default function Settings() {
     if (!user) return;
     setLoading(true);
 
-    Promise.all([
-      supabase.from("performance_os_config").select("*").eq("user_id", user.id).maybeSingle(),
-      supabase.from("user_onboarding_profiles").select("*").eq("user_id", user.id).maybeSingle(),
-      supabase.from("user_modes").select("*").eq("user_id", user.id).order("created_at", { ascending: true }),
-    ]).then(([cfgResult, profileResult, modesResult]) => {
-      setCfg(cfgResult.data ?? { user_id: user.id, default_response_structure: true, strict_verification: true, auto_create_proof_contracts: true, proof_contract_minimum_seriousness: 5 });
-      setProfile(profileResult.data ?? { user_id: user.id, identity_summary: "", roles: [], goals: [], coaching_style: "direct", strictness_level: 7, prefers_detailed_analysis: true, challenge_avoidance: true, auto_create_proof_contracts: true, completed_onboarding: false });
-      setModes(modesResult.data ?? []);
-    }).catch((error) => {
-      toast.error(error?.message || "Failed to load settings.");
-    }).finally(() => setLoading(false));
-  }, [user]);
+    let cancelled = false;
+    setLoadErrors([]);
+    const reads = [
+      ["Configuration", "performance_os_config", (data: any) => setCfg(data ?? { user_id: user.id, default_response_structure: true, strict_verification: true, auto_create_proof_contracts: true, proof_contract_minimum_seriousness: 5 })],
+      ["Profile", "user_onboarding_profiles", (data: any) => setProfile(data ?? { user_id: user.id, identity_summary: "", roles: [], goals: [], coaching_style: "direct", strictness_level: 7, prefers_detailed_analysis: true, challenge_avoidance: true, auto_create_proof_contracts: true, completed_onboarding: false })],
+      ["Modes", "user_modes", (data: any) => setModes(data ?? [])],
+    ] as const;
+    // Each section settles independently. Failed reads never become editable default data.
+    void Promise.allSettled(reads.map(async ([label, table, apply]) => {
+      try {
+        const query = supabase.from(table).select("*").eq("user_id", user.id);
+        const result = table === "user_modes"
+          ? await observedRequest(`settings.${table}`, query.order("created_at", { ascending: true }))
+          : await observedRequest(`settings.${table}`, query.maybeSingle());
+        if (result.error) throw result.error;
+        if (!cancelled) apply(result.data);
+      } catch {
+        if (!cancelled) setLoadErrors((errors) => [...errors, label]);
+      }
+    })).finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [user, loadAttempt]);
 
-  if (loading) return <AppShell><div className="p-8">Loading…</div></AppShell>;
-  if (!cfg || !profile) return <AppShell><div className="p-8">Loading…</div></AppShell>;
   const setCfgField = (k: string, v: any) => setCfg((c: any) => ({ ...c, [k]: v }));
   const setProfileField = (k: string, v: any) => setProfile((p: any) => ({ ...p, [k]: v }));
   const setModeDraftField = (modeId: string, field: string, value: any) => setModeDrafts((drafts) => ({ ...drafts, [modeId]: { ...drafts[modeId], [field]: value } }));
@@ -221,6 +232,13 @@ export default function Settings() {
           <h1 className="text-2xl md:text-3xl font-semibold mt-1 break-words">Student settings.</h1>
         </header>
 
+        {loading && <p role="status">Loading settings…</p>}
+        {loadErrors.length > 0 && <div role="alert">
+          <p>Could not load: {loadErrors.join(", ")}. Account actions remain available.</p>
+          <Button variant="outline" onClick={() => setLoadAttempt((n) => n + 1)}>Retry settings</Button>
+        </div>}
+
+        {!loading && !loadErrors.includes("Configuration") && cfg && <>
         <Card className="panel p-4 md:p-5 space-y-5 max-w-full overflow-hidden">
           <Toggle label="Default response structure (BLUF / Analysis / System / Upgrade)" checked={!!cfg.default_response_structure} onChange={(v) => setCfgField("default_response_structure", v)} />
           <Toggle label="Strict verification (refuse to fabricate sources)" checked={!!cfg.strict_verification} onChange={(v) => setCfgField("strict_verification", v)} />
@@ -232,6 +250,9 @@ export default function Settings() {
           <Button onClick={save} disabled={saving} className="w-full">{saving ? "Saving…" : "Save"}</Button>
         </Card>
 
+        </>}
+
+        {!loading && !loadErrors.includes("Profile") && profile && <>
         <Card className="panel p-4 md:p-5 space-y-5 max-w-full overflow-hidden">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div className="min-w-0">
@@ -287,6 +308,9 @@ export default function Settings() {
           </div>
         </Card>
 
+        </>}
+
+        {!loading && !loadErrors.includes("Modes") && <>
         <Card className="panel p-4 md:p-5 space-y-5 max-w-full overflow-hidden">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div className="min-w-0">
@@ -363,6 +387,8 @@ export default function Settings() {
             )}
           </div>
         </Card>
+
+        </>}
 
         <Card className="panel p-4 md:p-5 space-y-4 max-w-full overflow-hidden">
           <div className="min-w-0">
