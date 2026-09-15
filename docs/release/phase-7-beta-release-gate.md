@@ -1,3 +1,5 @@
+> Historical snapshot / superseded planning structure. Current source architecture and verification status: [Personal Evidence Twin v1](./personal-evidence-twin-v1.md). Student compression shipped in PR #128; correction intelligence shipped in #130. This document retains historical evidence; unresolved live checks are not retroactively marked passed.
+
 # Phase 7 Beta Release Gate
 
 Single checklist used to decide whether Eblocki is ready for a 5–10 person Proof Week beta.

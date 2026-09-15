@@ -269,3 +269,35 @@ for (const scenario of ["stale route", "explicit change", "historical parent"] a
   expect(writes.filter(write=>write.table==="proof_commitments")).toHaveLength(1);
  });
 }
+
+test("evidence history changes Today and Profile after an application correction", async ({ page }) => {
+  const { tables, writes } = await studentSession(page);
+  tables.proof_artifacts = [];
+  tables.proof_commitments = [];
+  tables.user_modes = [];
+  await page.goto('/profile');
+  await expect(page.getByText('Not enough evidence exists yet.', { exact: true })).toBeVisible();
+  const definition = 'Top-down processing means that prior knowledge and expectations influence the interpretation of incoming sensory information. Bottom-up processing refers to building a perception from incoming sensory information rather than starting with expectations.';
+  await page.goto('/proof?mode=PSYCH_HD');
+  await page.locator('#proof-title').fill('Perception explanation');
+  await page.locator('#proof-content').fill(definition);
+  await page.getByRole('button', { name: 'Submit proof', exact: true }).first().click();
+  await expect(page.locator('#proof-result-heading')).toBeVisible();
+  const first = tables.proof_artifacts[0];
+  expect(readAssessment(first.assessment)?.correctionTarget).toBe('application');
+  await page.goto('/today');
+  await expect(page.getByRole('heading', { name: /Answer one concrete scenario/ })).toBeVisible();
+  await page.getByRole('link', { name: 'Log your work', exact: true }).click();
+  await expect(page).toHaveURL(/corrects=/);
+  await page.locator('#proof-title').fill('Perception applied correction');
+  await page.locator('#proof-content').fill(definition + ' When a reader sees degraded text in a familiar sentence, prior knowledge explains the missing letter because the context constrains the possible words.');
+  await page.getByRole('button', { name: 'Submit proof', exact: true }).first().click();
+  await expect(page.locator('#proof-result-heading')).toBeVisible();
+  expect(tables.proof_artifacts[1].parent_artifact_id).toBe(first.id);
+  expect(readAssessment(tables.proof_artifacts[1].assessment)?.comparison?.status).toBe('resolved');
+  expect(writes.filter(w => w.table === 'proof_commitments')).toHaveLength(0);
+  await page.goto('/profile');
+  await expect(page.getByText(/A correction strengthened application/)).toBeVisible();
+  await page.goto('/today');
+  await expect(page.getByRole('heading', { name: /Answer one ambiguous scenario/ })).toBeVisible();
+});

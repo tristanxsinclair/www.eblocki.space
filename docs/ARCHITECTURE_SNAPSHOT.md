@@ -1,3 +1,5 @@
+> Historical snapshot / superseded planning structure. Current source architecture and verification status: [Personal Evidence Twin v1](./release/personal-evidence-twin-v1.md). Student compression shipped in PR #128; correction intelligence shipped in #130. This document retains historical evidence; unresolved live checks are not retroactively marked passed.
+
 # Eblocki — Architecture Snapshot
 
 _Last updated: 2026-06-05. Update whenever a route, table, or major module changes._

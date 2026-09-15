@@ -1,3 +1,4 @@
+import { readEvidenceAction, type EvidenceAction } from "./evidence-twin";
 import { routeCoachInput } from "./coach-router";
 
 export type EblockiMode =
@@ -36,6 +37,7 @@ export interface ProofContract {
 }
 
 export interface NormalisedCoachResponse {
+  evidenceAction?: EvidenceAction | null;
   success: boolean;
   mode: string;
   hybrid: string | null;
@@ -69,6 +71,7 @@ export function normaliseCoachResponse(raw: unknown): NormalisedCoachResponse {
   const debug = data.debug;
 
   return {
+    evidenceAction: readEvidenceAction(data.evidenceAction),
     success: typeof data.success === "boolean" ? data.success : true,
     mode: String(data.mode || "GENERAL_EXECUTION"),
     hybrid: data.hybrid ? String(data.hybrid) : null,

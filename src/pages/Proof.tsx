@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -254,6 +255,7 @@ function VerdictFeedback({ artifactId }: { artifactId: string }) {
 }
 
 export default function Proof() {
+  const twinQueryClient = useQueryClient();
   const { user } = useAuth();
   const isMobile = useIsMobile();
   const [params, setParams] = useSearchParams();
@@ -510,6 +512,7 @@ export default function Proof() {
       const correctionContext = parent ? correctionAssessmentContext(parent, explicitCorrectionDomain) : null;
       const modeId =
         selectedMode?.mode_id ??
+        (Object.prototype.hasOwnProperty.call(MODE_DOMAINS, selectedModeId) ? selectedModeId : null) ??
         linkedContract?.mode ??
         Object.entries(MODE_DOMAINS).find(([, domain]) => domain === linkedContract?.domain)?.[0] ??
         (firstProofMode ? FIRST_PROOF_DEFAULTS.modeId : "GENERAL_EXECUTION");
@@ -756,6 +759,7 @@ export default function Proof() {
           setCorrectionAttempt(false);
         }
       }
+      if (comparison && comparison.status !== "incomparable") void logEvent(comparison.status === "resolved" ? "correction_target_resolved" : "correction_target_unresolved", { correction_status: comparison.status });
       if (comparison) void logEvent("correction_attempt_submitted", {
         parent_artifact_id: comparison.parentId, parent_score: comparison.originalScore,
         corrected_score: comparison.newScore, score_delta: comparison.scoreDelta,
@@ -763,6 +767,8 @@ export default function Proof() {
       });
       setCorrectionAttempt(false);
       setParams(previous => { const next = new URLSearchParams(previous); next.delete("corrects"); return next; }, { replace: true });
+      void twinQueryClient.invalidateQueries({ queryKey: ["evidence-twin", user.id] });
+      void twinQueryClient.invalidateQueries({ queryKey: ["student-overview", user.id] });
       resetForm();
       reload();
     } catch (error: unknown) {

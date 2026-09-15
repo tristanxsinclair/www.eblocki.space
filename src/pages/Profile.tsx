@@ -1,3 +1,5 @@
+import { useEvidenceTwin } from "@/hooks/useEvidenceTwin";
+import { EvidenceSummary } from "@/components/eblocki/EvidenceSummary";
 import { Link } from "react-router-dom";
 import {
   BookOpen,
@@ -19,6 +21,7 @@ import { toast } from "sonner";
 export default function Profile() {
   const { data, name, isPending, isError, refetch } = useStudentOverview();
   const { user, signOut } = useAuth();
+  const twin = useEvidenceTwin();
   const initials = name
     .split(/\s+/)
     .slice(0, 2)
@@ -80,6 +83,7 @@ export default function Profile() {
                 </div>
               ))}
             </dl>
+            {twin.data && <EvidenceSummary twin={twin.data} />}
             <div className="student-columns">
               <section className="student-section">
                 <div className="student-section-heading">

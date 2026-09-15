@@ -12,6 +12,10 @@ const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
 export type EngineEvent =
+  | "personalised_command_shown"
+  | "personalised_command_acted_on"
+  | "correction_target_resolved"
+  | "correction_target_unresolved"
   | "correction_attempt_submitted"
   | "activation_landing_primary_cta_clicked"
   | "activation_auth_completed"

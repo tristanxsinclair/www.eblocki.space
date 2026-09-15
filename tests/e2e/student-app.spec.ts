@@ -160,7 +160,7 @@ async function studentSession(
 
 test.use({ timezoneId: "Australia/Perth", reducedMotion: "reduce" });
 
-for (const width of [320, 390, 768, 1440]) {
+for (const width of [320, 375, 390, 768, 1440]) {
   test(`student overview and navigation fit ${width}px`, async ({
     page,
   }, testInfo) => {
@@ -196,6 +196,7 @@ for (const width of [320, 390, 768, 1440]) {
       page.getByRole("heading", { name: "Alex Morgan" }),
     ).toBeVisible();
     await expect(page.getByText("42", { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "What your work shows" })).toBeVisible();
     await expect(page.getByText("Finish my exam revision")).toBeVisible();
     await page.screenshot({
       path: testInfo.outputPath(`profile-${width}.png`),

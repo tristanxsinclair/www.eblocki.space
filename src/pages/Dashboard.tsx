@@ -1,3 +1,7 @@
+import { useEffect, useRef } from "react";
+import { logEvent } from "@/lib/eblocki/analytics";
+import { useEvidenceTwin } from "@/hooks/useEvidenceTwin";
+import { evidenceActionHref } from "@/lib/eblocki/evidence-twin";
 import { Link, Navigate } from "react-router-dom";
 import { addDays, format } from "date-fns";
 import {
@@ -25,6 +29,16 @@ import { cn } from "@/lib/utils";
 export default function Dashboard() {
   const { data, name, today, weekStart, isPending, isError, refetch } =
     useStudentOverview();
+  const twin = useEvidenceTwin();
+  const command = twin.data?.nextAction;
+  const shownCommand = useRef("");
+  useEffect(() => {
+    if (!command) return;
+    const key = JSON.stringify(command);
+    if (shownCommand.current === key) return;
+    shownCommand.current = key;
+    void logEvent("personalised_command_shown", { kind: command.kind, confidenceLevel: command.confidence, source: "today" });
+  }, [command]);
   const welcome = useWelcomeGate();
   if (welcome === "needs") return <Navigate to="/welcome" replace />;
   const todayLogs =
@@ -40,8 +54,8 @@ export default function Dashboard() {
   const task = data?.sheet?.prime_objective
     ? data.tasks.find((item) => item.title === data.sheet?.prime_objective)
     : (data?.tasks.find((item) => item.due_date === today) ?? data?.tasks[0]);
-  const title = data?.sheet?.prime_objective || task?.title;
-  const proofHref = task
+  const title = command?.action || data?.sheet?.prime_objective || task?.title;
+  const proofHref = command ? evidenceActionHref(command) : task
     ? `/proof?contract=${encodeURIComponent(task.id)}`
     : "/proof";
 
@@ -93,17 +107,19 @@ export default function Dashboard() {
                     : "One task. A little progress.")}
               </h2>
               <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground">
-                {data.sheet?.next_best_action ||
+                {command?.requiredArtifact || data.sheet?.next_best_action ||
                   (title
                     ? task?.required_artifact
                     : counted
                       ? "Your work is recorded. Take a moment before your next task."
                       : "Choose something you can finish today.")}
               </p>
+              {command && <p className="mt-3 max-w-xl break-words text-xs leading-5 text-muted-foreground">Why this: {command.reason}</p>}
               <div className="mt-6 flex flex-wrap gap-3">
                 <Button asChild>
                   <Link
                     to={title || todayLogs.length ? proofHref : "/start-today"}
+                    onClick={() => { if (command) void logEvent("personalised_command_acted_on", { kind: command.kind, source: "today", result: "opened_proof" }); }}
                   >
                     {title || todayLogs.length ? (
                       <FilePlus2 className="mr-2 h-4 w-4" />

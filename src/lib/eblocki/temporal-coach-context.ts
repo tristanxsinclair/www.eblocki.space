@@ -1,3 +1,4 @@
+import { compactEvidenceTwin, type EvidenceTwin } from "./evidence-twin";
 import type { TemporalResult } from "./temporal-engine";
 import { generateFutureNarrative } from "./future-narrative";
 import type { TemporalCalibrationResult } from "./temporal-calibration";
@@ -5,6 +6,7 @@ import type { InterventionMemoryResult } from "./intervention-memory";
 import type { TemporalIntelligenceScore } from "./temporal-intelligence-score";
 
 export interface TemporalCoachContext {
+  personalEvidence?: ReturnType<typeof compactEvidenceTwin>;
   generatedAt: string;
   modelVersion: string;
   primaryPath: string;
@@ -44,6 +46,7 @@ export interface TemporalCoachContext {
 export function buildTemporalCoachContext(
   r: TemporalResult,
   extras?: {
+    evidenceTwin?: EvidenceTwin;
     calibration?: TemporalCalibrationResult;
     memory?: InterventionMemoryResult;
     intelligence?: TemporalIntelligenceScore;
@@ -51,6 +54,7 @@ export function buildTemporalCoachContext(
 ): TemporalCoachContext {
   const n = generateFutureNarrative(r);
   return {
+    personalEvidence: extras?.evidenceTwin ? compactEvidenceTwin(extras.evidenceTwin) : undefined,
     generatedAt: r.generatedAt,
     modelVersion: r.modelVersion,
     primaryPath: r.primary,
@@ -59,8 +63,8 @@ export function buildTemporalCoachContext(
     decayPath: r.trajectories.decay_path.vector,
     escalationPath: r.trajectories.escalation_path.vector,
     mainRisk: r.risk.primaryFailureMode,
-    proofRequired: r.intervention.command,
-    blocked: r.intervention.blocked,
+    proofRequired: extras?.evidenceTwin?.nextAction.requiredArtifact ?? r.intervention.command,
+    blocked: extras?.evidenceTwin ? extras.evidenceTwin.nextAction.blockedCompetingAction ?? "" : r.intervention.blocked,
     confidence: { score: r.confidence.score, band: r.confidence.band },
     toneRecommendation:
       r.risk.drift > 60
@@ -76,7 +80,7 @@ export function buildTemporalCoachContext(
       "you are definitely going to",
       "this will 100% happen",
       "generic motivation",
-      "advice that contradicts the Temporal Engine command",
+      "advice that contradicts commandToReinforce",
       "ignoring low confidence",
       "ignoring a failed forecast",
       "telling the user to trust the prediction blindly",
@@ -105,7 +109,7 @@ export function buildTemporalCoachContext(
         }
       : undefined,
     mostReliableIntervention: extras?.memory?.bestWorkingIntervention ?? null,
-    commandToReinforce: r.intervention.command,
+    commandToReinforce: extras?.evidenceTwin?.nextAction.action ?? r.intervention.command,
     confidenceExplanation: r.confidence.reasons ?? [r.confidence.rationale],
   };
 }

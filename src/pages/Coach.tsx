@@ -1,4 +1,7 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEvidenceTwin } from "@/hooks/useEvidenceTwin";
+import { evidenceCoachContext, evidenceCoachResponse } from "@/lib/eblocki/evidence-twin-coach";
+import { evidenceActionHref, type EvidenceAction } from "@/lib/eblocki/evidence-twin";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -175,7 +178,11 @@ function displayToken(value: string | null | undefined): string {
 
 export default function Coach() {
   const isMobile = useIsMobile();
+  const twin = useEvidenceTwin();
+  const [personalAction, setPersonalAction] = useState<EvidenceAction | null>(null);
   const { user } = useAuth();
+  const activeUserId = useRef(user?.id);
+  activeUserId.current = user?.id;
   const location = useLocation();
   const routeState = (location.state ?? {}) as CoachRouteState;
   const [params] = useSearchParams();
@@ -192,14 +199,24 @@ export default function Coach() {
   const committedId = remoteResult?.commitmentId ?? localCommitmentId;
 
   useEffect(() => {
+    setPersonalAction(null);
+    setEngineResult(null);
+    setRemoteResult(null);
+    setLocalCommitmentId(null);
+    setHistory([]);
+  }, [user?.id]);
+
+  useEffect(() => {
     if (!user) return;
+    let cancelled = false;
     supabase
       .from("coach_interactions")
       .select("id, mode, user_input")
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
       .limit(5)
-      .then(({ data }) => setHistory(data ?? []));
+      .then(({ data }) => { if (!cancelled) setHistory(data ?? []); });
+    return () => { cancelled = true; };
   }, [user, remoteResult]);
 
   const responseAnswer = useMemo(() => {
@@ -216,6 +233,7 @@ export default function Coach() {
   }, [remoteResult]);
 
   const send = async () => {
+    const requestingUserId = user?.id;
     const text = input.trim();
     if (!text) {
       const emptyResult = buildCoachResponse({ input: "", preferredMode: selectedMode });
@@ -225,6 +243,17 @@ export default function Coach() {
     }
 
     const deterministic = buildCoachResponse({ input: text, preferredMode: selectedMode });
+    const personal = twin.data ? evidenceCoachContext(twin.data, text) : null;
+    setPersonalAction(personal?.nextAction ?? null);
+    if (personal) {
+      deterministic.proofStandardKey = personal.proofStandardKey;
+      deterministic.answer = evidenceCoachResponse(personal);
+      deterministic.proofAction = personal.nextAction.action;
+      deterministic.recommendedProofArtifact = { ...deterministic.recommendedProofArtifact, requiredArtifact: personal.nextAction.requiredArtifact, evidenceStandard: personal.nextAction.successCondition };
+      deterministic.nextCheckpoint = personal.nextAction.successCondition;
+      deterministic.diagnosis = personal.nextAction.reason;
+      deterministic.plan = [personal.nextAction.action];
+    }
     setEngineResult(deterministic);
     setRemoteResult(null);
     setError(null);
@@ -253,6 +282,7 @@ export default function Coach() {
           mode: selectedMode === "auto" ? undefined : selectedMode,
         },
       });
+      if (activeUserId.current !== requestingUserId) return;
       if (invokeError) {
         setError(invokeError.message || "Remote coach unavailable. Local directive is still available.");
         return;
@@ -263,6 +293,13 @@ export default function Coach() {
       }
       const normalised = normaliseCoachResponse(data);
       setRemoteResult(normalised);
+      if (normalised.evidenceAction) {
+        const action = normalised.evidenceAction;
+        setPersonalAction(action);
+        setEngineResult(previous => previous ? { ...previous, diagnosis: action.reason, proofAction: action.action,
+          recommendedProofArtifact: { ...previous.recommendedProofArtifact, requiredArtifact: action.requiredArtifact, evidenceStandard: action.successCondition },
+          plan: [action.action], nextCheckpoint: action.successCondition } : previous);
+      }
       if (normalised.commitmentId) {
         void logEvent("coach_task_created", {
           mode: normalised.proofContract.mode,
@@ -450,6 +487,7 @@ export default function Coach() {
           </Card>
         )}
 
+        {personalAction && <Card className="panel p-4 min-w-0 break-words"><p className="text-sm">{personalAction.action}</p><p className="mt-2 text-xs text-muted-foreground">Why this: {personalAction.reason}</p><Button asChild className="mt-3"><Link to={evidenceActionHref(personalAction)}>Log your work</Link></Button></Card>}
         {engineResult && (
           <div className="space-y-4">
             <MotionVerdictCard className="max-w-full overflow-hidden">
@@ -459,6 +497,7 @@ export default function Coach() {
                 committedId={committedId}
                 committing={committing}
                 onCommit={commit}
+                actionHref={personalAction ? evidenceActionHref(personalAction) : committedId ? `/proof?contract=${encodeURIComponent(committedId)}` : "/proof"}
               />
             </MotionVerdictCard>
 
@@ -575,12 +614,14 @@ function CoachResultSummaryCard({
   committedId,
   committing,
   onCommit,
+  actionHref,
 }: {
   engineResult: CoachEngineResult;
   remoteResult: NormalisedCoachResponse | null;
   committedId: string | null;
   committing: boolean;
   onCommit: () => void;
+  actionHref: string;
 }) {
   const contract = remoteResult?.proofContract;
   const contractStatus = committedId
@@ -616,7 +657,7 @@ function CoachResultSummaryCard({
 
       <div className="mt-4 flex flex-col sm:flex-row gap-2">
         {committedId ? (
-          <Link to="/proof" className="w-full sm:w-auto">
+          <Link to={actionHref} className="w-full sm:w-auto">
             <Button className="w-full sm:w-auto min-h-[44px] native-tap">
               Log Action <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
             </Button>
@@ -626,7 +667,7 @@ function CoachResultSummaryCard({
             {committing ? "Saving contract..." : "Save Proof Contract"}
           </Button>
         ) : (
-          <Link to="/proof" className="w-full sm:w-auto">
+          <Link to={actionHref} className="w-full sm:w-auto">
             <Button className="w-full sm:w-auto min-h-[44px] native-tap">
               Log Action <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
             </Button>

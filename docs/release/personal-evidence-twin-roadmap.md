@@ -1,3 +1,5 @@
+> Historical snapshot / superseded planning structure. Current source architecture and verification status: [Personal Evidence Twin v1](./personal-evidence-twin-v1.md). Student compression shipped in PR #128; correction intelligence shipped in #130. This document retains historical evidence; unresolved live checks are not retroactively marked passed.
+
 # Personal Evidence Twin execution roadmap
 
 This roadmap is gated. A later work package cannot begin until every earlier gate is recorded as `PASS` with an evidence receipt.
