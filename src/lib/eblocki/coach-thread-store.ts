@@ -204,7 +204,7 @@ export function deleteCoachThread(userId: string, threadId: string): CoachThread
 
 export function coachHistory(messages: CoachMessage[], limit = 16): CoachHistoryMessage[] {
   return messages.slice(-limit).map((message) => ({
-    role: message.role,
+    role: message.role === "assistant" ? "assistant" as const : "user" as const,
     content: messageText(message).slice(0, 5000),
   })).filter((message) => message.content.trim());
 }
