@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { buildSnapshot, type MomentumSnapshot, type ProofSample } from "@/lib/eblocki/momentum";
 import { localDayKey, resolvedTimeZone } from "@/lib/eblocki/local-day";
+import { cacheMomentumSnapshot, cacheVerifiedProofs, entryToProofSample, readMomentumSnapshot, readVerifiedProofs } from "@/lib/eblocki/proof-grid";
 
 /**
  * useMomentum
@@ -14,7 +15,7 @@ import { localDayKey, resolvedTimeZone } from "@/lib/eblocki/local-day";
  */
 export function useMomentum() {
   const { user } = useAuth();
-  const [snapshot, setSnapshot] = useState<MomentumSnapshot | null>(null);
+  const [snapshot, setSnapshot] = useState<MomentumSnapshot | null>(() => user ? readMomentumSnapshot(user.id) : null);
   const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
@@ -30,7 +31,7 @@ export function useMomentum() {
       ] = await Promise.all([
         supabase
           .from("proof_artifacts")
-          .select("created_at, quality_score, evidence_strength, domain, content")
+          .select("id, title, artifact_type, created_at, quality_score, evidence_strength, domain, content, feedback, next_upgrade")
           .eq("user_id", user.id)
           .order("created_at", { ascending: false })
           .limit(200),
@@ -87,6 +88,19 @@ export function useMomentum() {
       });
 
       setSnapshot(snap);
+      cacheMomentumSnapshot(user.id, snap);
+      cacheVerifiedProofs(user.id, (proofRows ?? []).map((row) => ({
+        id: row.id,
+        title: row.title,
+        domain: row.domain ?? "general",
+        artifactType: row.artifact_type ?? "artifact",
+        content: row.content ?? "",
+        createdAt: row.created_at,
+        verdictScore: row.quality_score ?? 0,
+        evidenceStrength: row.evidence_strength ?? "",
+        coachNote: row.feedback ?? "Verified artifact filed.",
+        nextUpgrade: row.next_upgrade ?? "",
+      })));
 
       // Best-effort persist — never blocks UI.
       void supabase.from("momentum_state").upsert(
@@ -111,6 +125,20 @@ export function useMomentum() {
         },
         { onConflict: "user_id,state_date" },
       );
+    } catch {
+      const cachedSnapshot = readMomentumSnapshot(user.id);
+      if (cachedSnapshot) {
+        setSnapshot(cachedSnapshot);
+      } else {
+        const cachedProofs = readVerifiedProofs(user.id).map(entryToProofSample);
+        if (cachedProofs.length) {
+          setSnapshot(buildSnapshot({
+            proofs: cachedProofs,
+            prior: { longestStreak: 0, freezeTokensEarnedTotal: 0, freezeTokensUsedTotal: 0 },
+            timeZone: resolvedTimeZone(),
+          }));
+        }
+      }
     } finally {
       setLoading(false);
     }

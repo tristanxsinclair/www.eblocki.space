@@ -1,0 +1,9 @@
+# Retention and accountability upgrade
+
+- [ ] Add user-scoped local stores for threaded Coach history, daily capacity, parking-lot items, deferral signals, rituals, and cached verified proof.
+- [ ] Upgrade the Coach server boundary for authenticated multi-turn context and streamed responses with a deterministic offline fallback.
+- [ ] Build separate local Coach threads at dedicated `/coach/:threadId` links, with quick replies, keyboard sending, avoidance context, and Single Move lock-in.
+- [ ] Surface verified-only streak and momentum feedback, interactive Proof Grid details, and pass-verdict micro-celebrations.
+- [ ] Add fast Lock-In and Proof Wrap rituals, Low Capacity Mode, and a two-second Parking Lot drawer.
+- [ ] Reduce proof-capture friction for notes, code, links, quick logs, and Cmd/Ctrl+Enter while preserving evidence scoring.
+- [ ] Add focused deterministic tests and verify the critical desktop/mobile flows, offline reload restoration, build, and lint.

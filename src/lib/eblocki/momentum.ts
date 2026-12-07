@@ -30,6 +30,19 @@ export interface ProofSample {
   content?: string | null;
 }
 
+export function isVerifiedProof(proof: ProofSample): boolean {
+  return typeof proof.quality_score === "number"
+    && Number.isFinite(proof.quality_score)
+    && ["weak", "moderate", "strong", "elite"].includes((proof.evidence_strength ?? "").toLowerCase());
+}
+
+/** Only an assessed artifact at moderate strength or above protects the streak. */
+export function isPassingProof(proof: ProofSample): boolean {
+  return isVerifiedProof(proof)
+    && (proof.quality_score ?? 0) >= 4
+    && (proof.evidence_strength ?? "").toLowerCase() !== "weak";
+}
+
 export interface MomentumSnapshot {
   state: MomentumStateName;
   momentum_score: number; // 0..100
@@ -51,6 +64,7 @@ const DAY_MS = 86_400_000;
 function uniqueDays(proofs: ProofSample[], timeZone?: string): Set<string> {
   const s = new Set<string>();
   for (const p of proofs) {
+    if (!isPassingProof(p)) continue;
     const key = localDayKey(p.created_at, timeZone);
     if (key) s.add(key);
   }
@@ -130,6 +144,7 @@ export function computeMomentumScore(
 ): { score: number; avgQuality: number; resistanceOvercome: number } {
   const weekAgo = now.getTime() - 7 * DAY_MS;
   const week = proofs.filter((p) => new Date(p.created_at).getTime() >= weekAgo);
+  const verifiedWeek = week.filter(isVerifiedProof);
 
   // Quality-aware velocity: only proofs scored >= 4 count fully. Unscored or
   // low-quality work counts at a residual rate so the curve still moves a
@@ -139,12 +154,12 @@ export function computeMomentumScore(
     if (!activeMode) return p.quality_score ?? 0;
     return modeEffectiveQuality(p, activeMode);
   };
-  const qualified = week.filter((p) => effQuality(p) >= 4);
-  const residual = week.length - qualified.length;
+  const qualified = verifiedWeek.filter((p) => effQuality(p) >= 4);
+  const residual = verifiedWeek.length - qualified.length;
   const velocityRaw = qualified.length * 5 + Math.min(residual, 8) * 1;
   let velocity = Math.min(velocityRaw, 30);
 
-  const scored = week.filter((p) => typeof p.quality_score === "number");
+  const scored = verifiedWeek.filter((p) => typeof p.quality_score === "number");
   const avgQuality = scored.length
     ? scored.reduce((s, p) => s + effQuality(p), 0) / scored.length
     : 0;
@@ -156,16 +171,17 @@ export function computeMomentumScore(
   const depth = Math.min(avgQuality * 3, 30);
 
   const resistanceOvercome =
-    week.filter((p) => p.evidence_strength === "elite").length * 3 +
-    week.filter((p) => p.evidence_strength === "strong").length * 2;
+    verifiedWeek.filter((p) => p.evidence_strength === "elite").length * 3 +
+    verifiedWeek.filter((p) => p.evidence_strength === "strong").length * 2;
   const resistance = Math.min(resistanceOvercome * 2, 20);
 
-  const lastTs = proofs[0] ? new Date(proofs[0].created_at).getTime() : 0;
+  const lastVerified = proofs.find(isVerifiedProof);
+  const lastTs = lastVerified ? new Date(lastVerified.created_at).getTime() : 0;
   const hoursSince = lastTs ? (now.getTime() - lastTs) / 3_600_000 : Infinity;
   const recency =
     hoursSince <= 12 ? 10 : hoursSince <= 24 ? 6 : hoursSince <= 48 ? 2 : 0;
 
-  const activeDays = uniqueDays(week, timeZone).size;
+  const activeDays = uniqueDays(verifiedWeek, timeZone).size;
   const consistency = Math.min(activeDays * 1.5, 10);
 
   const score = Math.max(
@@ -305,10 +321,11 @@ export function buildSnapshot(input: {
 
   const todayKey = localDayKey(now, input.timeZone);
   const proofsToday = input.proofs.filter(
-    (p) => localDayKey(p.created_at, input.timeZone) === todayKey,
+    (p) => isPassingProof(p) && localDayKey(p.created_at, input.timeZone) === todayKey,
   ).length;
 
-  const lastTs = input.proofs[0]?.created_at ?? null;
+  const lastVerified = input.proofs.find(isVerifiedProof);
+  const lastTs = lastVerified?.created_at ?? null;
   const hoursSince = lastTs
     ? (now.getTime() - new Date(lastTs).getTime()) / 3_600_000
     : Infinity;
