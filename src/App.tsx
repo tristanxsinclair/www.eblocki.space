@@ -9,6 +9,7 @@ import Auth from "./pages/Auth.tsx";
 import ResetPassword from "./pages/ResetPassword.tsx";
 import Dashboard from "./pages/Dashboard.tsx";
 import Coach from "./pages/Coach.tsx";
+import CoachThreads from "./pages/CoachThreads.tsx";
 import Sheet from "./pages/Sheet.tsx";
 import Proof from "./pages/Proof.tsx";
 import Systems from "./pages/Systems.tsx";
@@ -93,7 +94,9 @@ const App = () => (
             <Route path="/character" element={<Protected><Operator /></Protected>} />
             <Route path="/gameforge" element={<Protected><GameForge /></Protected>} />
             <Route path="/arena" element={<Protected><GameForge /></Protected>} />
-            <Route path="/coach" element={<Protected><Coach /></Protected>} />
+            <Route path="/coach" element={<Protected><CoachThreads /></Protected>} />
+            <Route path="/coach/classic" element={<Protected><Coach /></Protected>} />
+            <Route path="/coach/:threadId" element={<Protected><CoachThreads /></Protected>} />
             <Route path="/gm" element={<Protected><Coach /></Protected>} />
             <Route path="/sheet" element={<Protected><Sheet /></Protected>} />
             <Route path="/start" element={<Protected><StartToday /></Protected>} />

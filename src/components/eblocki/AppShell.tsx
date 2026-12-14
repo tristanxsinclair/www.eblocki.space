@@ -13,7 +13,7 @@ const NAV = [
   { to: "/dashboard", label: "Today", icon: LayoutDashboard },
   { to: "/proof", label: "Log Action", icon: Gavel },
   { to: "/start-today", label: "Quests", icon: Sparkles },
-  { to: "/coach", label: "Game Master", icon: MessageSquare },
+  { to: "/coach", label: "Coach", icon: MessageSquare },
   { to: "/gameforge", label: "Arena", icon: Swords },
   { to: "/operator", label: "Character", icon: Hexagon },
   { to: "/systems", label: "Intel", icon: Hammer },

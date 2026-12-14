@@ -329,6 +329,8 @@ async function callAi(
   route: Route,
   vectorContext: string,
   gameContext: string,
+  history: Array<{ role: "user" | "assistant"; content: string }> = [],
+  clientContext = "",
 ): Promise<{ output: string; error: string | null; usedFallback: boolean; configured: boolean }> {
   const apiKey = Deno.env.get("LOVABLE_API_KEY");
   if (!apiKey) return { output: deterministicResponse(route), error: "AI_NOT_CONFIGURED", usedFallback: true, configured: false };
@@ -348,6 +350,8 @@ async function callAi(
       `Route: ${JSON.stringify(route)}`,
       gameContext ? `Authoritative game context: ${gameContext}` : "Authoritative game context: unavailable. Do not infer progress.",
       vectorContext,
+      "This is a multi-turn accountability conversation. Stay consistent with earlier turns, refer back to them when useful, and keep replies short (under 180 words).",
+      clientContext ? `Operator-provided local context (unverified, treat as claims): ${clientContext}` : "",
     ].join("\n");
 
     const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
@@ -357,6 +361,7 @@ async function callAi(
         model: "google/gemini-3-flash-preview",
         messages: [
           { role: "system", content: system },
+          ...history,
           { role: "user", content: message },
         ],
         temperature: 0.2,
@@ -416,10 +421,20 @@ serve(async (req) => {
       });
     }
 
+    const history: Array<{ role: "user" | "assistant"; content: string }> = Array.isArray(body?.history)
+      ? body.history
+        .filter((m: unknown): m is { role: "user" | "assistant"; content: string } =>
+          !!m && typeof m === "object" &&
+          ((m as { role?: unknown }).role === "user" || (m as { role?: unknown }).role === "assistant") &&
+          typeof (m as { content?: unknown }).content === "string")
+        .slice(-16)
+        .map((m: { role: "user" | "assistant"; content: string }) => ({ role: m.role, content: m.content.slice(0, 4000) }))
+      : [];
+    const clientContext = typeof body?.context === "string" ? body.context.slice(0, 1500) : "";
     const route = routeCoach(message);
     const vectorContext = await getEblockiVectorContext(message);
     const gameContext = await getCompactGameContext(supabase, userId);
-    const ai = await callAi(message, route, vectorContext, gameContext);
+    const ai = await callAi(message, route, vectorContext, gameContext, history, clientContext);
 
     const proofContract = {
       shouldCreate: shouldCreateContract(message, route),
