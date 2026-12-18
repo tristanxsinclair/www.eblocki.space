@@ -1,105 +1,53 @@
-# Cross-agent audit + next Master Plan step
+# Simple Eblocki workspace and reliable screenshot proof
 
-## Part A — Audit of prior-agent work
+## Goal
+Make everyday Eblocki one uncluttered signed-in page: Today, Coach, proof capture, and proof history. Keep modes and account settings behind a small menu. Preserve the charcoal/green design, separate Coach threads, existing user records, and evidence-before-completion rules. Keep Eblocki free and open source.
 
-Standard applied: master-plan build-control (Plan → bounded WP → verified evidence → ledger → single-WP handoff), plus RLS/GRANT/secret hygiene, no schema drift, Phase 0 confinement not regressed.
+## Confirmed findings
+- `src/App.tsx` currently exposes separate Today, game dashboard, Coach, proof, Arena, Character, Intel, and payment routes. `AppShell` displays eight navigation choices and a payment test banner.
+- `Proof.tsx` already reads screenshot text through `ocr-extract`, includes that extracted text in scoring, uploads the file, and inserts attachment metadata.
+- The artifact insert saves the original `content`, not the combined content used for scoring. Extracted screenshot evidence therefore does not persist in the artifact content through this path.
+- Screenshot extraction failure does not disable the submit button; an image with no readable text is presented as ready. These states need an explicit distinction between saved attachment and analysed evidence.
+- Attachment viewing uses stored signed URLs, generated for seven days during submission. History needs fresh links from the stored attachment path.
+- The existing `proof-attachments` bucket is private. Live access policies restrict its files to the owning account folder; proof artifact access is restricted to the owning user.
 
-### Contributions inspected since last audit
-1. WP-003 reobservation and duplicate-block fix in `src/pages/Proof.tsx` (lines 1604-1652 pre-patch).
-2. Post-fix Playwright reobservation at 390 px and 1280 px; 8 screenshots under `docs/release/evidence/wp-003/post-fix/`.
-3. Ledger flip: P1-VERDICT-COPY → VERIFIED COMPLETE (2026-07-11).
-4. `docs/release/build-control-flow-audit.md` process audit.
-5. E2E infrastructure additions (seed script, average-user fixture, WP-003 spec).
+## 1. Consolidate the daily workspace
+- Reuse existing Today, Coach, and proof logic rather than building competing engines.
+- Make `/dashboard` the canonical workspace. Show a compact Today summary, one main action, inline proof capture, a collapsible Coach conversation, and recent proof history.
+- Keep Coach threads separate, selectable within the workspace, without opening a different daily screen.
+- Retain stable section/thread identifiers in the URL. Preserve message and proof drafts when expanding, collapsing, or switching sections.
+- Redirect old daily-tool links into the corresponding workspace section, preserving proof contract, mode, and Coach handoff context.
+- Remove Arena, Character, Intel, classic Game Master, and monetisation from active navigation/routes. Do not delete user data or unrelated working services. Keep settings, modes, authentication, legal pages, and installation accessible from the menu or their necessary standalone flows.
+- Remove duplicated chrome, payment banners, empty promotional panels, and developer-facing daily clutter. Keep concise empty, loading, and retry states.
 
-### Verdicts
+## 2. Make screenshot proof dependable
+- Put screenshot attachment directly beside the proof input, with preview, removal, progress, and an explicit status: reading, analysed, needs review, saving, saved, or failed.
+- Validate supported image types and the existing 10 MB limit before processing. Prevent an older extraction result from overwriting a newer selected file.
+- Harden the authenticated `ocr-extract` function. Use the Lovable AI Gateway SDK while preserving the existing model unless its supported contract requires an owner-approved replacement. Check current availability and types before implementation.
+- Analyse only visible screenshot evidence: extract readable content, describe observable work where useful, and state limitations. Do not infer task completion or authorship merely from an uploaded image. Do not award success for model confidence.
+- Show extracted observations for review. Distinguish original extraction from user edits. Require successful analysis, or an explicit attachment-only/manual-proof path that is labelled not image-verified, before submission.
+- Save the screenshot and the exact evidence content used for scoring in the existing artifact record. Preserve the user's explanation and analysis provenance in clearly labelled content/feedback sections. Do not add a schema for information existing fields can hold safely.
+- Do not show saved until upload and artifact insert both succeed. Preserve input on failure, prevent double submissions, and remove an orphan upload if the insert fails.
+- Generate fresh private download/view links from `attachment_path` when history is opened. Handle old rows with missing paths or analysis content safely.
 
-| Item | Verdict | Notes |
-|---|---|---|
-| WP-003 duplicate-block removal | COMPLIANT | Bounded to `src/pages/Proof.tsx`; no logic change; `tsgo --noEmit` clean; screenshots archived. |
-| Reobservation evidence | COMPLIANT | Both viewports captured; scans (infra vocab, raw enum, headline duplication) recorded verbatim. |
-| Ledger flip to VERIFIED COMPLETE | COMPLIANT with caveat | Justified — no logic change, screenshots archived. **Caveat:** ledger `Files changed during reobservation` correctly lists only `src/pages/Proof.tsx`, but the higher WP-003 `Files changed` section still enumerates the pre-reobservation superset. Not a violation, but future WPs should distinguish "initial WP edits" from "reobservation-cycle edits" in the same section. |
-| P0-CONFINE-AI-EXPORT still BLOCKED | COMPLIANT | Correctly not flipped without deployed archive inspection. |
-| P1-PRICING-SOT still NEEDS MANUAL DECISION | COMPLIANT | Not started, correctly gated on Tristan input. |
-| E2E infra additions | COMPLIANT | Scoped to `scripts/`, `tests/e2e/`, `docs/testing/`, `.env.example`; env-var-only credentials; no `VITE_` on service-role key; `playwright/.auth/` gitignored. |
-| Phase 0 confinement not regressed | PASS | Prior bundle scan still valid; no new client-side model/vector references introduced by WP-003 fix. |
-| Schema / RLS / GRANT hygiene | PASS | No DDL touched. |
-| Secret / service-role handling | PASS | No secrets in client bundle; delete-account and export-data continue to use service-role server-side only. |
+## 3. Keep proof outcomes honest and quick
+- Reuse existing proof scoring and verdict logic; screenshot observations are evidence inputs, not a replacement verdict engine.
+- Keep the next action and proof requirements visible without exposing advanced controls by default.
+- Support Ctrl/Cmd+Enter for send/submit without bypassing validation or processing safeguards.
+- Keep streak/momentum tied to the existing verified-evidence rules, never an attachment checkbox or a chat suggestion.
 
-### Systemic weaknesses (carried forward from prior audit)
-1. WP files should be amended with `## Widened scope` **before** editing files outside declared surface — still worth enforcing on the next WP.
-2. Reobservation cycles must clearly separate "reobservation-cycle files changed" from "initial WP files changed" inside the WP doc.
+## Verification
+- Add focused tests for section redirects/context preservation, thread/draft survival, screenshot validation, stale extraction prevention, failure gating, persisted scoring content, insert-failure cleanup, and legacy attachment viewing.
+- Exercise the single-page flow in the running app at desktop and narrow phone widths: Coach → one move → screenshot → reviewed analysis → saved artifact → reopen history.
+- Use a generated synthetic screenshot containing a known measurable output for the analysis check; no private user screenshot is needed. Test an unreadable image and extraction/upload/save errors as well.
+- Verify account isolation through the existing access rules; do not loosen file visibility.
+- Run relevant tests and targeted lint; inspect the fresh build check. Report live AI/storage verification separately from mocked checks. If no authenticated test session is available, state that blocker rather than claiming the end-to-end path passed.
+- Do not publish automatically.
 
-### Overall verdict
-**PASS.** All contributions since the last inspection followed the master-plan build-control standard. No corrective action required beyond the two carry-forward process notes.
+## Technical scope and safety
+Primary files: `src/App.tsx`, `src/components/eblocki/AppShell.tsx`, `MobileBottomNav.tsx`, `src/pages/Dashboard.tsx`, `CoachThreads.tsx`, `Proof.tsx`, their shared workspace/proof helpers and tests, and `supabase/functions/ocr-extract/index.ts`.
 
-## Part B — Next Master Plan step: WP-004 (P1-ACCOUNT-DELETE hardening)
+No database migration is planned: existing artifact content, feedback, score, and attachment fields can hold the required record. Reconfirm field compatibility while implementing. Preserve current ownership policies, account flows, and legacy rows. Keep persisted account evidence in Lovable Cloud; local drafts and thread caches are not a claim that AI analysis works offline.
 
-Selected because:
-- P1-VERDICT-COPY closed 2026-07-11.
-- P1-PRICING-SOT blocked (Tristan decision required).
-- P0-CONFINE-AI-EXPORT blocked (external Supabase CLI / test account required).
-- P1-PAY-ENV verification requires a deployed live Stripe environment to falsify — partially blocked.
-- **P1-ACCOUNT-DELETE is the highest-value P1 item that is fully executable from source right now.**
-
-### Audit of `supabase/functions/delete-account/index.ts` (read-only, done in plan mode)
-
-Findings:
-
-1. **Active Stripe subscription is never cancelled.** The function deletes the `subscriptions` row via `auth.users` `ON DELETE CASCADE`, but does **not** call `stripe.subscriptions.cancel()` for any active subscription. Result: a user who deletes their account can continue to be billed by Stripe with no in-app record. This is a live commercial/trust defect and the strongest reason to run this WP now.
-2. **Storage purge silently truncates.** `admin.storage.from("proof-attachments").list(uid, { limit: 1000 })` will leave attachments behind if a user has >1000 files. Should paginate or use `remove` with a wildcard prefix.
-3. **Hard-coded table list is redundant and drift-prone.** Every table in the list already has `user_id ... ON DELETE CASCADE REFERENCES auth.users(id)`, so `admin.auth.admin.deleteUser(uid)` cascades to all of them automatically. The manual delete loop:
-   - is unnecessary
-   - guarantees the list drifts as new user-scoped tables are added (`custom_systems`, `system_reps`, `momentum_state`, `xp_events`, `domain_levels`, `operator_level`, `identity_ledger`, `court_verdicts`, `subscriptions` — none of which are in the loop, and none of which need to be, because CASCADE handles them).
-   - hides the real deletion contract behind a manual list.
-4. **Destructive UX uses `window.prompt`.** `src/pages/Settings.tsx` line 174 uses a native prompt for a permanent action. On mobile this is easy to misfire and inconsistent with the app's design system. Should be a shadcn `AlertDialog` with explicit "type DELETE" text input and disabled destructive button until match.
-5. **No analytics reset on server side.** Client resets PostHog after the response returns; if the client crashes after delete but before reset, the ID stays associated. Minor.
-6. **`profiles` is redundantly deleted** — cascade already covers it via `PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE`.
-
-### WP-004 scope (bounded)
-
-Objective: make account deletion complete, safe, and trust-preserving — no billing after delete, no truncated storage purge, no drift-prone table list, and a proper confirmation modal.
-
-Files to change (declared surface):
-- `supabase/functions/delete-account/index.ts` — cancel active Stripe subscription first; paginate storage purge; drop the manual table loop and rely on CASCADE; keep verbose logging.
-- `src/pages/Settings.tsx` — replace `window.prompt` destructive flow with a shadcn `AlertDialog` component; keep existing analytics event and toast pattern.
-- (New) `src/components/eblocki/DeleteAccountDialog.tsx` — the modal component (typed DELETE confirmation, destructive button disabled until match, loading state).
-- `docs/release/elite-current-work-package.md` — overwrite with WP-004.
-- `docs/release/elite-master-execution-ledger.md` — record WP-004 entry.
-
-Non-scope:
-- No changes to Stripe pricing, product, entitlement, Founder access, or webhook logic.
-- No schema / migration / RLS / GRANT changes (all tables already CASCADE from `auth.users`).
-- No changes to export-data, coach, or proof surfaces.
-- No new analytics events.
-- No new secrets.
-
-Dependencies:
-- `PAYMENTS_SANDBOX_STRIPE_SECRET_KEY` / `PAYMENTS_LIVE_STRIPE_SECRET_KEY` are already available to edge functions (used by `create-checkout` / `payments-webhook`).
-- `createStripeClient(env)` already exists in `supabase/functions/_shared/stripe.ts`.
-
-### Acceptance criteria
-
-1. `supabase/functions/delete-account/index.ts`:
-   - Before deleting the auth user, queries `subscriptions` for the user's active rows (`status in ('active','trialing','past_due')` and `stripe_subscription_id` not starting with `onetime_`) grouped by `environment`, and calls `stripe.subscriptions.cancel(id)` on each (using `createStripeClient(env)` per row's environment). One-time (`onetime_`) rows are skipped — nothing to cancel.
-   - Storage purge iterates with pagination until `list` returns fewer than page size.
-   - Manual table delete loop is removed; a comment documents that CASCADE from `auth.users` covers all user-scoped tables.
-   - Cancellation or storage errors are logged but do not abort the auth-user delete once subscription cancellation has been attempted — user must still be able to delete.
-2. `Settings.tsx` opens a shadcn `AlertDialog` for delete, requiring the user to type `DELETE` before the destructive button enables. No `window.prompt`.
-3. `npx tsgo --noEmit` clean.
-4. `npm run test` green.
-5. `npx vite build` green.
-6. Phase 0 bundle rescan: `rg -a -n 'vs_[A-Za-z0-9]{6,}|gpt-[0-9]|openai/|EBLOCKI_VECTOR_STORE_ID' dist` → no matches.
-7. Playwright at 390 px and 1280 px on `/settings` — screenshot of dialog open + destructive button disabled + enabled state. Do **not** actually submit delete against the injected session (would nuke the test account).
-8. Ledger + current-work-package updated. WP-004 flipped to VERIFIED COMPLETE only after criteria 1-7 recorded with exact commands.
-
-### External-verification gate (not part of code completion)
-
-To validate live Stripe cancellation end-to-end, a follow-up manual test with a disposable Stripe test-mode account is required (create test subscription → delete account → verify subscription cancelled in Stripe test dashboard). Recorded as `WP-004-EXTERNAL` and left BLOCKED — EXTERNAL ACCESS REQUIRED, same pattern as WP-001.
-
-### Rollback
-
-`supabase/functions/delete-account/index.ts` and `src/pages/Settings.tsx` are the only production files touched. Revert both files and remove `DeleteAccountDialog.tsx` to restore prior behaviour. No schema/data changes to unwind.
-
-### After WP-004
-
-Next executable strict WP: **P1-PAY-ENV** verification (assert `PaymentTestModeBanner` never renders when `getStripeEnvironment() === 'live'` and `create-checkout` refuses cross-env price mismatches). P1-PRICING-SOT remains blocked until Tristan supplies public prices, Founder terms, refund rules.
+## Completion standard
+A user can stay on one daily page, chat in a chosen thread, submit a screenshot-backed proof, see a truthful verdict, and reopen the saved screenshot and reviewed evidence without broken navigation or expired-link errors.

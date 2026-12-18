@@ -7,3 +7,10 @@
 - [ ] Add fast Lock-In and Proof Wrap rituals, Low Capacity Mode, and a two-second Parking Lot drawer.
 - [ ] Reduce proof-capture friction for notes, code, links, quick logs, and Cmd/Ctrl+Enter while preserving evidence scoring.
 - [ ] Add focused deterministic tests and verify the critical desktop/mobile flows, offline reload restoration, build, and lint.
+
+## Simple workspace cleanup — awaiting plan approval
+
+- [ ] Consolidate Today, Coach, proof capture, and proof history; tuck modes/settings into a menu.
+- [ ] Remove obsolete daily navigation and monetisation surfaces without deleting user records.
+- [ ] Harden screenshot analysis, persisted evidence, upload/save failure handling, and private history links.
+- [ ] Verify focused tests, desktop/mobile workflow, and truthful live analysis/save results.
