@@ -6,30 +6,22 @@ import {
   Gavel,
   MessageSquare,
   MoreHorizontal,
-  Hexagon,
-  Swords,
   Layers,
   Settings,
-  Sparkles,
   LogOut,
-  Hammer,
 } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/useAuth";
 import { haptics } from "@/hooks/useHaptics";
 
 const PRIMARY = [
-  { to: "/dashboard", label: "Today", icon: LayoutDashboard },
-  { to: "/proof", label: "Log", icon: Gavel },
-  { to: "/coach", label: "GM", icon: MessageSquare },
+  { to: "/dashboard?section=today", label: "Today", icon: LayoutDashboard },
+  { to: "/dashboard?section=proof", label: "Proof", icon: Gavel },
+  { to: "/dashboard?section=coach", label: "Coach", icon: MessageSquare },
 ] as const;
-
 const SECONDARY = [
-  { to: "/operator", label: "Character", icon: Hexagon },
-  { to: "/gameforge", label: "Arena", icon: Swords },
-  { to: "/start-today", label: "Quests", icon: Sparkles },
-  { to: "/systems", label: "Intel", icon: Hammer },
-  { to: "/modes", label: "Areas", icon: Layers },
+  { to: "/dashboard?section=history", label: "Proof history", icon: Gavel },
+  { to: "/modes", label: "Modes", icon: Layers },
   { to: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
@@ -75,27 +67,27 @@ export function MobileBottomNav() {
           <li key={item.to} className="min-w-0">
             <NavLink
               to={item.to}
-              end={item.to === "/dashboard"}
+              end
               onClick={() => haptics.select()}
-              className={({ isActive }) =>
+              className={() =>
                 cn(
                   "operator-interactive flex flex-col items-center justify-center gap-0.5 min-h-[56px] px-1 py-1.5 text-[10px] font-mono uppercase tracking-widest",
-                  isActive
+                  `${location.pathname}${location.search}` === item.to
                     ? "text-primary"
                     : "text-muted-foreground hover:text-foreground",
                 )
               }
             >
-              {({ isActive }) => (
+              {() => (
                 <>
                   <span
                     className={cn(
                       "relative flex h-6 w-10 items-center justify-center rounded-sm motion-micro",
-                      isActive && "bg-primary/10 border border-primary/30",
+                      `${location.pathname}${location.search}` === item.to && "bg-primary/10 border border-primary/30",
                     )}
                   >
                     <item.icon className="h-4 w-4" />
-                    {isActive && (
+                    {`${location.pathname}${location.search}` === item.to && (
                       <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 h-0.5 w-4 rounded-full bg-primary motion-entrance" />
                     )}
                   </span>

@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { useEntitlement } from "@/hooks/useEntitlement";
 import { AppShell } from "@/components/eblocki/AppShell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -18,9 +17,6 @@ import { track, reset as resetAnalytics, EVENTS } from "@/lib/analytics";
 import { BetaFeedback } from "@/components/eblocki/BetaFeedback";
 import { NotificationPreferences } from "@/components/eblocki/NotificationPreferences";
 import { PasswordSecurity } from "@/components/eblocki/PasswordSecurity";
-import { UpgradeCard } from "@/components/eblocki/UpgradeCard";
-import { normaliseAccessLevel } from "@/lib/eblocki/access-level";
-import { BillingCard } from "@/components/eblocki/BillingCard";
 import { DeleteAccountDialog } from "@/components/eblocki/DeleteAccountDialog";
 import { buildInfo } from "@/lib/eblocki/build-info";
 
@@ -35,7 +31,6 @@ const MODELS = [
 export default function Settings() {
   const { user, signOut } = useAuth();
   const nav = useNavigate();
-  const { accessLevel } = useEntitlement();
   const [deleting, setDeleting] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -400,10 +395,8 @@ export default function Settings() {
           </div>
         </Card>
 
-        <UpgradeCard currentLevel={accessLevel} />
         <NotificationPreferences />
         <PasswordSecurity />
-        <BillingCard />
         <BetaFeedback />
 
         <Card className="panel p-4 md:p-5 space-y-4 max-w-full overflow-hidden" data-testid="system-build-information">

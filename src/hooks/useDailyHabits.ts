@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "./useAuth";
 import {
   addParkingItem,
@@ -22,6 +22,14 @@ export function useDailyHabits(day = localDayKey()) {
   const { user } = useAuth();
   const userId = user?.id ?? "";
   const [state, setState] = useState<DailyHabitState>(() => readDailyHabits(userId));
+
+  useEffect(() => {
+    const sync = () => setState(readDailyHabits(userId));
+    sync();
+    window.addEventListener("eblocki:habits-changed", sync);
+    window.addEventListener("storage", sync);
+    return () => { window.removeEventListener("eblocki:habits-changed", sync); window.removeEventListener("storage", sync); };
+  }, [userId]);
 
   const apply = useCallback((next: DailyHabitState) => {
     setState(next);

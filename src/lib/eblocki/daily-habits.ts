@@ -101,6 +101,7 @@ export function updateDailyHabits(
 ): DailyHabitState {
   const next = updater(readDailyHabits(userId));
   writeDailyHabits(userId, next);
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("eblocki:habits-changed"));
   return next;
 }
 

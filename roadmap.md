@@ -14,3 +14,5 @@
 - [ ] Remove obsolete daily navigation and monetisation surfaces without deleting user records.
 - [ ] Harden screenshot analysis, persisted evidence, upload/save failure handling, and private history links.
 - [ ] Verify focused tests, desktop/mobile workflow, and truthful live analysis/save results.
+
+- [ ] Replace the retired screenshot reader with the approved Gemini 3.8 Flash model.

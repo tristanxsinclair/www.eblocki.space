@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useDailyHabits } from "@/hooks/useDailyHabits";
@@ -23,6 +23,7 @@ import {
   type CoachThread,
 } from "@/lib/eblocki/coach-thread-store";
 import { buildLocalCoachReply } from "@/lib/eblocki/coach-local-fallback";
+import { workspaceHref } from "@/lib/eblocki/workspace-navigation";
 import { avoidanceCallout } from "@/lib/eblocki/daily-habits";
 
 const QUICK_REPLIES = [
@@ -38,18 +39,22 @@ function timeLabel(iso?: string) {
   return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
-export default function CoachThreads() {
+export default function CoachThreads({ embedded = false, active = true }: { embedded?: boolean; active?: boolean }) {
   const { user } = useAuth();
   const userId = user?.id ?? "";
-  const { threadId } = useParams();
+  const { threadId: routeThreadId } = useParams();
+  const [params] = useSearchParams();
+  const threadId = embedded ? params.get("thread") ?? undefined : routeThreadId;
   const navigate = useNavigate();
   const location = useLocation();
+  const threadHref = useCallback((id?: string) => embedded ? workspaceHref("coach", location.search, id) : id ? `/coach/${id}` : "/coach", [embedded, location.search]);
   const habits = useDailyHabits();
   const [threads, setThreads] = useState<CoachThread[]>(() => (userId ? readCoachThreads(userId) : []));
   const [input, setInput] = useState(() => {
     const seed = (location.state as { coachSeed?: string } | null)?.coachSeed;
     return typeof seed === "string" ? seed : "";
   });
+  const sendingRef = useRef(false);
   const [sending, setSending] = useState(false);
   const endRef = useRef<HTMLDivElement | null>(null);
 
@@ -57,13 +62,13 @@ export default function CoachThreads() {
 
   // Resolve the active thread; create one if none exist or the id is unknown.
   useEffect(() => {
-    if (!userId) return;
+    if (!userId || !active) return;
     const current = readCoachThreads(userId);
     if (threadId && current.some((t) => t.id === threadId)) return;
     const target = current[0] ?? createCoachThread(userId).thread;
     setThreads(readCoachThreads(userId));
-    navigate(`/coach/${target.id}`, { replace: true, state: location.state });
-  }, [threadId, userId, navigate, location.state]);
+    navigate(threadHref(target.id), { replace: true, state: location.state });
+  }, [threadId, userId, navigate, location.state, threadHref, active]);
 
   const thread = useMemo(() => threads.find((t) => t.id === threadId) ?? null, [threads, threadId]);
 
@@ -86,7 +91,8 @@ export default function CoachThreads() {
 
   const send = useCallback(async (raw?: string) => {
     const text = (raw ?? input).trim();
-    if (!text || !thread || sending) return;
+    if (!text || !thread || sendingRef.current) return;
+    sendingRef.current = true;
     const userMsg = createTextMessage("user", text);
     const withUser: CoachThread = { ...thread, messages: [...thread.messages, userMsg] };
     persist(withUser);
@@ -117,6 +123,7 @@ export default function CoachThreads() {
       });
     }
     persist({ ...withUser, messages: [...withUser.messages, reply] });
+    sendingRef.current = false;
     setSending(false);
   }, [input, thread, sending, persist, habits.capacity, habits.singleMove, habits.patterns, contextLine]);
 
@@ -131,22 +138,23 @@ export default function CoachThreads() {
     if (!userId) return;
     const { thread: t, threads: all } = createCoachThread(userId);
     setThreads(all);
-    navigate(`/coach/${t.id}`);
+    navigate(threadHref(t.id));
   };
 
   const removeThread = (id: string) => {
     if (!userId) return;
     const remaining = deleteCoachThread(userId, id);
     setThreads(remaining);
-    if (id === threadId) navigate(remaining[0] ? `/coach/${remaining[0].id}` : "/coach", { replace: true });
+    if (id === threadId) navigate(threadHref(remaining[0]?.id), { replace: true });
   };
 
   const repeated = habits.patterns.find((p) => p.count >= 2);
 
+  const Shell = embedded ? "div" : AppShell;
   return (
-    <AppShell>
-      <Seo title="Coach" description="A multi-turn accountability Coach that turns talk into one proof-backed move." path="/coach" />
-      <div className="mx-auto flex w-full max-w-6xl gap-4 px-3 py-4 md:px-6">
+    <Shell>
+      {!embedded && <Seo title="Coach" description="A multi-turn accountability Coach that turns talk into one proof-backed move." path="/coach" />}
+      <div className={embedded ? "flex w-full min-w-0 flex-col gap-3 lg:flex-row" : "mx-auto flex w-full max-w-6xl gap-4 px-3 py-4 md:px-6"}>
         <aside className="hidden w-60 shrink-0 flex-col gap-2 md:flex">
           <Button onClick={newThread} variant="outline" size="sm" className="justify-start">
             <MessageSquarePlus className="mr-2 h-4 w-4" />New thread
@@ -154,7 +162,7 @@ export default function CoachThreads() {
           <nav aria-label="Coach threads" className="flex flex-col gap-1 overflow-y-auto">
             {threads.map((t) => (
               <div key={t.id} className={cn("group flex items-center rounded-md border border-transparent text-sm", t.id === threadId ? "border-primary/40 bg-primary/10" : "hover:bg-muted/40")}>
-                <Link to={`/coach/${t.id}`} className="min-w-0 flex-1 truncate px-2 py-2">{t.title}</Link>
+                <Link to={threadHref(t.id)} className="min-w-0 flex-1 truncate px-2 py-2">{t.title}</Link>
                 <button aria-label={`Delete thread ${t.title}`} onClick={() => removeThread(t.id)} className="px-2 text-muted-foreground opacity-0 hover:text-destructive group-hover:opacity-100 focus:opacity-100">
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -163,7 +171,7 @@ export default function CoachThreads() {
           </nav>
         </aside>
 
-        <section className="flex min-h-[calc(100dvh-8rem)] min-w-0 flex-1 flex-col rounded-lg border border-border/60 bg-card/40">
+        <section className="flex min-h-[32rem] min-w-0 flex-1 flex-col rounded-lg border border-border/60 bg-card/40">
           <header className="flex items-center gap-2 border-b border-border/60 px-4 py-3">
             <div className="min-w-0 flex-1">
               <h1 className="truncate text-sm font-semibold">{thread?.title ?? "Coach"}</h1>
@@ -182,7 +190,7 @@ export default function CoachThreads() {
           {threads.length > 1 && (
             <div className="flex gap-2 overflow-x-auto border-b border-border/60 px-3 py-2 md:hidden">
               {threads.map((t) => (
-                <Link key={t.id} to={`/coach/${t.id}`} className={cn("shrink-0 max-w-[10rem] truncate rounded-full border px-3 py-1 text-xs", t.id === threadId ? "border-primary/50 bg-primary/10" : "border-border/60")}>{t.title}</Link>
+                <Link key={t.id} to={threadHref(t.id)} className={cn("shrink-0 max-w-[10rem] truncate rounded-full border px-3 py-1 text-xs", t.id === threadId ? "border-primary/50 bg-primary/10" : "border-border/60")}>{t.title}</Link>
               ))}
             </div>
           )}
@@ -198,7 +206,7 @@ export default function CoachThreads() {
             )}
             {thread?.messages.map((m) => (
               <div key={m.id} className={cn("flex", m.role === "user" ? "justify-end" : "justify-start")}>
-                <div className={cn("max-w-[85%] rounded-lg px-3 py-2 text-sm", m.role === "user" ? "bg-primary text-primary-foreground" : "border border-border/60 bg-background/60")}>
+                <div className={cn("max-w-[90%] rounded-lg px-3 py-2 text-sm", m.role === "user" ? "bg-primary text-primary-foreground" : "border border-border/60 bg-background/60")}>
                   {m.metadata?.notice && (
                     <p className="mb-1 flex items-center gap-1 text-[11px] text-muted-foreground"><WifiOff className="h-3 w-3" />{m.metadata.notice}</p>
                   )}
@@ -213,7 +221,7 @@ export default function CoachThreads() {
                           disabled={habits.singleMove?.sourceMessageId === m.id}>
                           <Lock className="mr-1 h-3 w-3" />{habits.singleMove?.sourceMessageId === m.id ? "Locked in" : "Lock in as Single Move"}
                         </Button>
-                        <Link to="/proof"><Button size="sm" className="h-7">Log proof</Button></Link>
+                        <Link to={workspaceHref("proof", location.search)}><Button size="sm" className="h-7">Log proof</Button></Link>
                       </div>
                     </div>
                   )}
@@ -254,6 +262,6 @@ export default function CoachThreads() {
           </div>
         </section>
       </div>
-    </AppShell>
+    </Shell>
   );
 }

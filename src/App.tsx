@@ -7,25 +7,17 @@ import NotFound from "./pages/NotFound.tsx";
 import Landing from "./pages/Landing.tsx";
 import Auth from "./pages/Auth.tsx";
 import ResetPassword from "./pages/ResetPassword.tsx";
-import Dashboard from "./pages/Dashboard.tsx";
-import Coach from "./pages/Coach.tsx";
-import CoachThreads from "./pages/CoachThreads.tsx";
-import Sheet from "./pages/Sheet.tsx";
-import Proof from "./pages/Proof.tsx";
-import Systems from "./pages/Systems.tsx";
+import Workspace from "./pages/Workspace.tsx";
+import { workspaceHref, type WorkspaceSection } from "@/lib/eblocki/workspace-navigation";
 import Modes from "./pages/Modes.tsx";
 import ModeDetail from "./pages/ModeDetail.tsx";
 import Settings from "./pages/Settings.tsx";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import { useTimezoneSync } from "@/hooks/useTimezoneSync";
 import Onboarding from "./pages/Onboarding.tsx";
-import StartToday from "./pages/StartToday.tsx";
-import ProofWeek from "./pages/ProofWeek.tsx";
 import Install from "./pages/Install.tsx";
 import EngineDebug from "./pages/EngineDebug.tsx";
 import BetaAdmin from "./pages/BetaAdmin.tsx";
-import Operator from "./pages/Operator.tsx";
-import GameForge from "./pages/GameForge.tsx";
 import Welcome from "./pages/Welcome.tsx";
 import Why from "./pages/Why.tsx";
 import Privacy from "./pages/legal/Privacy.tsx";
@@ -36,11 +28,7 @@ import { PageTransition } from "@/components/eblocki/PageTransition";
 import { AppSkeleton } from "@/components/eblocki/AppSkeleton";
 import { NetworkBanner } from "@/components/eblocki/NetworkBanner";
 import OAuthConsent from "./pages/OAuthConsent.tsx";
-import Pricing from "./pages/Pricing.tsx";
-import CheckoutReturn from "./pages/CheckoutReturn.tsx";
-import Founder from "./pages/Founder.tsx";
 import Demo from "./pages/Demo.tsx";
-import GameDashboard from "./pages/GameDashboard.tsx";
 
 const queryClient = new QueryClient();
 
@@ -59,6 +47,12 @@ function Protected({ children }: { children: JSX.Element }) {
     );
   }
   return children;
+}
+
+function WorkspaceRedirect({ section = "today" }: { section?: WorkspaceSection }) {
+  const location = useLocation();
+  const thread = location.pathname.startsWith("/coach/") && location.pathname !== "/coach/classic" ? location.pathname.split("/")[2] : undefined;
+  return <Navigate to={workspaceHref(section, location.search, thread)} state={location.state} replace />;
 }
 
 const App = () => (
@@ -83,28 +77,12 @@ const App = () => (
             <Route path="/legal/ai-disclosure" element={<AIDisclosure />} />
             <Route path="/why" element={<Why />} />
             <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
-            <Route path="/pricing" element={<Pricing />} />
-            <Route path="/founder" element={<Founder />} />
-            <Route path="/checkout/return" element={<CheckoutReturn />} />
+            <Route path="/index" element={<Navigate to="/dashboard" replace />} />
             <Route path="/welcome" element={<Protected><Welcome /></Protected>} />
-            <Route path="/dashboard" element={<Protected><GameDashboard /></Protected>} />
-            <Route path="/game" element={<Protected><GameDashboard /></Protected>} />
-            <Route path="/today" element={<Protected><Dashboard /></Protected>} />
-            <Route path="/operator" element={<Protected><Operator /></Protected>} />
-            <Route path="/character" element={<Protected><Operator /></Protected>} />
-            <Route path="/gameforge" element={<Protected><GameForge /></Protected>} />
-            <Route path="/arena" element={<Protected><GameForge /></Protected>} />
-            <Route path="/coach" element={<Protected><CoachThreads /></Protected>} />
-            <Route path="/coach/classic" element={<Protected><Coach /></Protected>} />
-            <Route path="/coach/:threadId" element={<Protected><CoachThreads /></Protected>} />
-            <Route path="/gm" element={<Protected><Coach /></Protected>} />
-            <Route path="/sheet" element={<Protected><Sheet /></Protected>} />
-            <Route path="/start" element={<Protected><StartToday /></Protected>} />
-            <Route path="/start-today" element={<Protected><StartToday /></Protected>} />
-            <Route path="/proof" element={<Protected><Proof /></Protected>} />
-            <Route path="/log" element={<Protected><Proof /></Protected>} />
-            <Route path="/systems" element={<Protected><Systems /></Protected>} />
-            <Route path="/proof-week" element={<Protected><ProofWeek /></Protected>} />
+            <Route path="/dashboard" element={<Protected><Workspace /></Protected>} />
+            {['/game', '/today', '/operator', '/character', '/gameforge', '/arena', '/systems', '/sheet', '/start', '/start-today', '/proof-week', '/pricing', '/founder', '/checkout/return'].map(path => <Route key={path} path={path} element={<Protected><WorkspaceRedirect /></Protected>} />)}
+            {['/coach', '/coach/classic', '/coach/:threadId', '/gm'].map(path => <Route key={path} path={path} element={<Protected><WorkspaceRedirect section="coach" /></Protected>} />)}
+            {['/proof', '/log'].map(path => <Route key={path} path={path} element={<Protected><WorkspaceRedirect section="proof" /></Protected>} />)}
             <Route path="/modes" element={<Protected><Modes /></Protected>} />
             <Route path="/modes/:modeId" element={<Protected><ModeDetail /></Protected>} />
             <Route path="/settings" element={<Protected><Settings /></Protected>} />
