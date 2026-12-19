@@ -15,3 +15,10 @@
 - [x] Harden screenshot analysis, persisted evidence, upload/save failure handling, and private history links.
 - [x] Verify focused tests, desktop/mobile workflow, and truthful live analysis/save results.
 - [x] Replace the retired screenshot reader with the approved Gemini 3.8 Flash model.
+
+## One-page daily usability
+
+- [ ] Set or change today's Single Move directly in the workspace.
+- [ ] Reduce proof capture to essential fields with a compact standard and one-tap attachment access.
+- [ ] Make desktop and mobile navigation reflect the active workspace section.
+- [ ] Verify task editing, proof prefill, attachment access, mobile layout, tests, lint, and build.

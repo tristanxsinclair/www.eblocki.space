@@ -119,6 +119,17 @@ export function lockSingleMove(userId: string, day: string, move: SingleMove): D
   }));
 }
 
+export function createManualSingleMove(title: string, lockedAt = new Date().toISOString()): SingleMove | null {
+  const clean = title.trim().replace(/\s+/g, " ").slice(0, 240);
+  if (!clean) return null;
+  return {
+    title: clean,
+    requiredProof: `One visible artifact from: ${clean}`,
+    mode: "manual",
+    lockedAt,
+  };
+}
+
 export function addParkingItem(userId: string, text: string, now = new Date().toISOString()): DailyHabitState {
   const clean = text.trim().slice(0, 500);
   if (!clean) return readDailyHabits(userId);

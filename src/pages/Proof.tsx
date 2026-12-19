@@ -272,6 +272,7 @@ export default function Proof({ embedded = false }: { embedded?: boolean }) {
   const [selectedModeId, setSelectedModeId] = useState<string>("");
   const [linkedContractId, setLinkedContractId] = useState<string>("");
   const [title, setTitle] = useState("");
+  const titlePrefill = params.get("title")?.trim().slice(0, 240) ?? "";
   const [firstProofDomain, setFirstProofDomain] = useState<string>(FIRST_PROOF_DEFAULTS.domain);
   const [artifactType, setArtifactType] = useState<string>(FIRST_PROOF_DEFAULTS.artifactType);
   const [content, setContent] = useState("");
@@ -288,7 +289,7 @@ export default function Proof({ embedded = false }: { embedded?: boolean }) {
   const [isDragOver, setIsDragOver] = useState(false);
   const [pressureFlag, setPressureFlag] = useState(false);
   const [transferFlag, setTransferFlag] = useState(false);
-  const [detailOpen, setDetailOpen] = useState(embedded);
+  const [detailOpen, setDetailOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const resultRef = useRef<HTMLDivElement | null>(null);
 
@@ -296,6 +297,11 @@ export default function Proof({ embedded = false }: { embedded?: boolean }) {
     () => userModes.filter((m) => m.is_active !== false),
     [userModes]
   );
+
+  useEffect(() => {
+    if (!titlePrefill) return;
+    setTitle((current) => current.trim() ? current : titlePrefill);
+  }, [titlePrefill]);
 
   useEffect(() => {
     if (!firstProofMode) return;
@@ -1045,7 +1051,7 @@ export default function Proof({ embedded = false }: { embedded?: boolean }) {
           </MobileCollapse>
         )}
 
-        {firstProofMode ? (
+        {(!embedded || firstProofMode) && (firstProofMode ? (
           <Card className="panel p-4 border-primary/30 max-w-full overflow-hidden">
             <span className="font-mono text-[10px] uppercase tracking-widest text-primary">
               {FIRST_PROOF_COPY.helperHeader}
@@ -1097,7 +1103,7 @@ export default function Proof({ embedded = false }: { embedded?: boolean }) {
               <li>• one closed loop</li>
             </ul>
           </Card>
-        )}
+        ))}
 
         {uglyStartMode && !verdict && (
           <Card className="panel p-4 border-primary/40 bg-primary/5 max-w-full overflow-hidden">
@@ -1187,7 +1193,7 @@ export default function Proof({ embedded = false }: { embedded?: boolean }) {
           </div>
 
           <div className="mt-4 grid gap-3">
-            {!firstProofMode && !isMobile && (
+            {!embedded && !firstProofMode && !isMobile && (
               <div className="grid sm:grid-cols-2 gap-3">
                 <div>
                   <Label htmlFor="proof-mode-select">Domain</Label>
@@ -1303,7 +1309,7 @@ export default function Proof({ embedded = false }: { embedded?: boolean }) {
                   />
                 </div>
                 <div className="grid sm:grid-cols-2 gap-3">
-                  {isMobile && (
+                  {isMobile && !embedded && (
                     <div>
                       <Label htmlFor="proof-mode-select-mobile">Domain</Label>
                       {activeModes.length === 0 ? (
@@ -1345,7 +1351,7 @@ export default function Proof({ embedded = false }: { embedded?: boolean }) {
 
             {!firstProofMode && (
               hasStandardSelection ? (
-                <ProofStandardPreviewPanel preview={proofPreview} />
+                embedded ? <EmbeddedProofStandard preview={proofPreview} /> : <ProofStandardPreviewPanel preview={proofPreview} />
               ) : (
                 <div className="rounded-sm border border-border bg-background/40 p-3 text-sm text-muted-foreground">
                   No proof standard selected yet. Choose a proof type to see how Eblocki will score it.
@@ -1362,7 +1368,7 @@ export default function Proof({ embedded = false }: { embedded?: boolean }) {
 
             <div>
               <Label htmlFor="proof-content">
-                {firstProofMode ? "Paste your work" : questSource ? "What did you do?" : "Content"}
+                {firstProofMode ? "Paste your work" : embedded ? "Your proof" : questSource ? "What did you do?" : "Content"}
               </Label>
               <Textarea
                 id="proof-content"
@@ -1374,11 +1380,18 @@ export default function Proof({ embedded = false }: { embedded?: boolean }) {
                     if (!submitting && !attachmentBusy && title.trim() && hasProofContent(content, attachmentText) && (firstProofMode || artifactType.trim())) void submit();
                   }
                 }}
-                rows={8}
+                rows={embedded ? 5 : 8}
                 placeholder={firstProofMode
                   ? "Paste the actual paragraph, answer, or notes you wrote."
-                  : "Paste the artifact or describe the completed output. Ctrl/Cmd + Enter submits."}
+                  : embedded
+                    ? "Paste your work, a link, or describe the finished result."
+                    : "Paste the artifact or describe the completed output. Ctrl/Cmd + Enter submits."}
               />
+              {embedded && !attachment && attachState.status !== "failed" && (
+                <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => fileInputRef.current?.click()}>
+                  <Paperclip />Add screenshot or file
+                </Button>
+              )}
             </div>
 
             <button
@@ -1390,9 +1403,11 @@ export default function Proof({ embedded = false }: { embedded?: boolean }) {
               <div className="min-w-0">
                 <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Optional</div>
                 <div className="text-sm text-foreground">
-                  {firstProofMode
-                    ? "Optional details — mode, proof type, reflection, attachment"
-                    : "Optional details — reflection, next upgrade, XP flags, attachment"}
+                  {embedded
+                    ? "More options — area, contract, reflection and scoring flags"
+                    : firstProofMode
+                      ? "Optional details — mode, proof type, reflection, attachment"
+                      : "Optional details — reflection, next upgrade, XP flags, attachment"}
                 </div>
               </div>
               <ChevronDown
@@ -1400,7 +1415,41 @@ export default function Proof({ embedded = false }: { embedded?: boolean }) {
               />
             </button>
             <div className={`${detailOpen || reflection || nextUpgrade || pressureFlag || transferFlag || attachment || linkedContractId ? "grid" : "hidden"} gap-3`}>
-              {isMobile && !firstProofMode && (
+              {embedded && !firstProofMode && (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <Label htmlFor="proof-mode-select-embedded">Area (optional)</Label>
+                    {activeModes.length === 0 ? (
+                      <div className="mt-2 text-xs text-muted-foreground">
+                        No areas set up yet. <Link to="/modes" className="text-primary hover:underline">Set up areas</Link>
+                      </div>
+                    ) : (
+                      <select
+                        id="proof-mode-select-embedded"
+                        value={selectedModeId}
+                        onChange={(e) => setSelectedModeId(e.target.value)}
+                        className="mt-2 min-h-[44px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                      >
+                        <option value="">General</option>
+                        {activeModes.map((mode) => <option key={mode.mode_id} value={mode.mode_id}>{mode.display_name}</option>)}
+                      </select>
+                    )}
+                  </div>
+                  <div>
+                    <Label htmlFor="proof-contract-link-embedded">Link a pending contract (optional)</Label>
+                    <select
+                      id="proof-contract-link-embedded"
+                      value={linkedContractId}
+                      onChange={(e) => setLinkedContractId(e.target.value)}
+                      className="mt-2 min-h-[44px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                    >
+                      <option value="">None</option>
+                      {pending.map((p) => <option key={p.id} value={p.id}>{displayProofContractLabel(p)}</option>)}
+                    </select>
+                  </div>
+                </div>
+              )}
+              {isMobile && !embedded && !firstProofMode && (
                 <div>
                   <Label htmlFor="proof-contract-link-mobile">Link a pending contract (optional)</Label>
                   <select
@@ -1809,7 +1858,7 @@ export default function Proof({ embedded = false }: { embedded?: boolean }) {
         )}
 
         {/* Pending contracts */}
-        {!firstProofMode && (
+        {!embedded && !firstProofMode && (
           <MobileCollapse
             eyebrow="Pending"
             label={`Pending Proof Contracts (${filteredPending.length})`}
@@ -1895,6 +1944,24 @@ export default function Proof({ embedded = false }: { embedded?: boolean }) {
         )}
       </div>
     </Shell>
+  );
+}
+
+function EmbeddedProofStandard({ preview }: { preview: ProofStandardPreview }) {
+  return (
+    <div className="rounded-md border border-primary/25 bg-primary/5 p-3 text-xs">
+      <div className="flex items-center gap-2 text-primary">
+        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+        <span className="font-medium">Proof standard: {preview.standardLabel}</span>
+      </div>
+      <p className="mt-2 break-words leading-relaxed text-muted-foreground">
+        Required: {preview.requiredEvidence.join(" · ")}
+      </p>
+      <details className="mt-2">
+        <summary className="min-h-11 cursor-pointer content-center text-foreground">See full standard</summary>
+        <div className="mt-2"><ProofStandardPreviewPanel preview={preview} /></div>
+      </details>
+    </div>
   );
 }
 
