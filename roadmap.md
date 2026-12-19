@@ -8,11 +8,10 @@
 - [ ] Reduce proof-capture friction for notes, code, links, quick logs, and Cmd/Ctrl+Enter while preserving evidence scoring.
 - [ ] Add focused deterministic tests and verify the critical desktop/mobile flows, offline reload restoration, build, and lint.
 
-## Simple workspace cleanup — awaiting plan approval
+## Simple workspace cleanup
 
-- [ ] Consolidate Today, Coach, proof capture, and proof history; tuck modes/settings into a menu.
-- [ ] Remove obsolete daily navigation and monetisation surfaces without deleting user records.
-- [ ] Harden screenshot analysis, persisted evidence, upload/save failure handling, and private history links.
-- [ ] Verify focused tests, desktop/mobile workflow, and truthful live analysis/save results.
-
-- [ ] Replace the retired screenshot reader with the approved Gemini 3.8 Flash model.
+- [x] Consolidate Today, Coach, proof capture, and proof history; tuck modes/settings into a menu.
+- [x] Keep obsolete daily tools and payment pages out of the workspace navigation without deleting user records.
+- [x] Harden screenshot analysis, persisted evidence, upload/save failure handling, and private history links.
+- [x] Verify focused tests, desktop/mobile workflow, and truthful live analysis/save results.
+- [x] Replace the retired screenshot reader with the approved Gemini 3.8 Flash model.
