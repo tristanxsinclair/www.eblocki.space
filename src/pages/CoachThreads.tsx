@@ -125,7 +125,7 @@ export default function CoachThreads({ embedded = false, active = true }: { embe
     persist({ ...withUser, messages: [...withUser.messages, reply] });
     sendingRef.current = false;
     setSending(false);
-  }, [input, thread, sending, persist, habits.capacity, habits.singleMove, habits.patterns, contextLine]);
+  }, [input, thread, persist, habits.capacity, habits.singleMove, habits.patterns, contextLine]);
 
   const lockIn = (msg: CoachMessage) => {
     const move = msg.metadata?.proposedMove;

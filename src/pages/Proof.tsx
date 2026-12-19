@@ -38,6 +38,7 @@ import {
 } from "lucide-react";
 import { Seo } from "@/components/Seo";
 import { summariseArtifactContent } from "@/lib/eblocki/mobile-disclosure";
+import { hasProofContent, mergeProofContent } from "@/lib/eblocki/proof-attachment";
 import { extractNextUpgrade } from "@/lib/eblocki/next-upgrade-extract";
 import { MobileCollapse } from "@/components/eblocki/MobileCollapse";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -250,7 +251,7 @@ function VerdictFeedback({ artifactId }: { artifactId: string }) {
   );
 }
 
-export default function Proof() {
+export default function Proof({ embedded = false }: { embedded?: boolean }) {
   const { user } = useAuth();
   const isMobile = useIsMobile();
   const [params] = useSearchParams();
@@ -287,7 +288,7 @@ export default function Proof() {
   const [isDragOver, setIsDragOver] = useState(false);
   const [pressureFlag, setPressureFlag] = useState(false);
   const [transferFlag, setTransferFlag] = useState(false);
-  const [detailOpen, setDetailOpen] = useState(false);
+  const [detailOpen, setDetailOpen] = useState(embedded);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const resultRef = useRef<HTMLDivElement | null>(null);
 
@@ -466,8 +467,11 @@ export default function Proof() {
         ? FIRST_PROOF_DEFAULTS.artifactType
         : "";
     if (!effectiveArtifactType.trim()) return toast.error("Choose a proof type first.");
-    if (!content.trim()) return toast.error("Add the artifact content first.");
+    if (!hasProofContent(content, attachmentText)) {
+      return toast.error(attachment ? "Add a short description or attach a readable screenshot." : "Add the artifact content first.");
+    }
     if (!title.trim()) return toast.error("Give the proof a title.");
+    if (attachState.status === "failed") return toast.error("Fix or remove the attachment before submitting.");
 
     // Prevent duplicate completion
     if (linkedContract && linkedContract.proof_artifact_id) {
@@ -501,10 +505,9 @@ export default function Proof() {
         signalText: [title, content, reflection].filter(Boolean).join("\n"),
       });
 
-      // Combine attachment-extracted text (e.g. .txt/.md/.csv) into scoring context
-      const scoringContent = attachmentText
-        ? `${content}\n\n--- Attached file (${attachment?.name}) ---\n${attachmentText}`
-        : content;
+      // Persist the analysed attachment with the artifact so history and later
+      // scoring can inspect the same evidence, not just an expiring file link.
+      const scoringContent = mergeProofContent(content, attachment?.name, attachmentText);
 
       const score = scoreProofArtifact({
         domain: domainValue,
@@ -519,6 +522,7 @@ export default function Proof() {
         score.feedback,
         reflection.trim() && `Reflection: ${reflection.trim()}`,
         attachment && `Attachment: ${attachment.name} (${attachment.type || "file"})`,
+        attachmentText.trim() && "Captured attachment analysis saved with this proof.",
       ]
         .filter(Boolean)
         .join(" ");
@@ -550,7 +554,7 @@ export default function Proof() {
           domain: domainValue,
           title: title.trim(),
           artifact_type: effectiveArtifactType,
-          content,
+          content: scoringContent,
           quality_score: score.qualityScore,
           evidence_strength: score.evidenceStrength,
           feedback: composedFeedback,
@@ -565,7 +569,10 @@ export default function Proof() {
         })
         .select()
         .single();
-      if (error) throw error;
+      if (error) {
+        if (attachmentPath) await supabase.storage.from("proof-attachments").remove([attachmentPath]);
+        throw error;
+      }
 
       // Temporal snapshot is advisory. Proof filing has already succeeded;
       // snapshot failure must never make the UI claim proof submission failed.
@@ -726,7 +733,8 @@ export default function Proof() {
         }
       }
       resetForm();
-      reload();
+      window.dispatchEvent(new Event("eblocki:proof-saved"));
+      void reload();
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : "Failed to submit proof.";
       toast.error(message);
@@ -804,7 +812,7 @@ export default function Proof() {
 
         setAttachState((s) => ({
           ...s, status: "extracting", progress: 60,
-          message: isPdf ? "Reading text from PDF..." : "Reading text from image...",
+          message: isPdf ? "Analysing PDF evidence..." : "Analysing screenshot evidence...",
         }));
 
         const { data, error } = await supabase.functions.invoke<OcrExtractResponse>("ocr-extract", {
@@ -822,13 +830,13 @@ export default function Proof() {
         if (!extracted.trim()) {
           setAttachState({
             file, status: "ready", progress: 100,
-            message: "No readable text detected. File will still be attached as evidence.",
+            message: "No readable evidence detected. Add a written description before submitting.",
             error: null, extractedSource: "ocr", ocrTruncated: false,
           });
         } else {
           setAttachState({
             file, status: "ready", progress: 100,
-            message: `Readable text captured - ${extracted.length.toLocaleString()} characters${truncated ? " (truncated)" : ""} added to this proof.`,
+            message: `${isPdf ? "PDF" : "Screenshot"} analysed - ${extracted.length.toLocaleString()} characters${truncated ? " (truncated)" : ""} will be saved with this proof.`,
             error: null, extractedSource: "ocr", ocrTruncated: truncated,
           });
         }
@@ -898,17 +906,18 @@ export default function Proof() {
     [firstProofMode, submitting, verdict],
   );
 
+  const Shell = embedded ? "div" : AppShell;
   return (
-    <AppShell>
-      <Seo
+    <Shell>
+      {!embedded && <Seo
         title={questSource ? "Log Action | EBLOCKI" : "Proof Check | EBLOCKI"}
         description={questSource
           ? "File a real action, attach evidence, and receive an authoritative verdict."
           : "Submit proof artifacts, score evidence strength, and close pending Proof Contracts."}
         path="/proof"
-      />
-      <div className="operator-page page-enter">
-        {firstProofMode ? (
+      />}
+      <div className={embedded ? "w-full min-w-0 space-y-4" : "operator-page page-enter"}>
+        {!embedded && (firstProofMode ? (
           <header className="min-w-0 border-b border-border/80 pb-5">
             <span className="operator-label-signal">
               Activation · First Proof
@@ -934,7 +943,7 @@ export default function Proof() {
                 : "One measurable artifact. Standard before submission."}
             </p>
           </header>
-        )}
+        ))}
 
         {firstProofSubmitted && firstProofMode && (
           <Card className="panel p-4 border-primary/50 bg-primary/5 max-w-full overflow-hidden">
@@ -1117,7 +1126,7 @@ export default function Proof() {
           </Card>
         )}
 
-        {!firstProofMode && (
+        {!embedded && !firstProofMode && (
           <MobileCollapse eyebrow="Definitions" label="Contract vs Artifact" trackId="proof_definitions">
             <Card className="panel p-4 border-primary/20 max-w-full overflow-hidden">
               <div className="flex items-start gap-3">
@@ -1137,7 +1146,7 @@ export default function Proof() {
         )}
 
         {/* Strength tally */}
-        {!firstProofMode && (
+        {!embedded && !firstProofMode && (
           <MobileCollapse eyebrow="Stats" label="Strength tally & filter" trackId="proof_stats">
             <Card className="panel p-4 max-w-full overflow-hidden">
               <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
@@ -1359,10 +1368,16 @@ export default function Proof() {
                 id="proof-content"
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+                    e.preventDefault();
+                    if (!submitting && !attachmentBusy && title.trim() && hasProofContent(content, attachmentText) && (firstProofMode || artifactType.trim())) void submit();
+                  }
+                }}
                 rows={8}
                 placeholder={firstProofMode
                   ? "Paste the actual paragraph, answer, or notes you wrote."
-                  : "Paste the artifact or summarise the completed output."}
+                  : "Paste the artifact or describe the completed output. Ctrl/Cmd + Enter submits."}
               />
             </div>
 
@@ -1496,7 +1511,7 @@ export default function Proof() {
                   Attach supporting evidence (optional)
                 </Label>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  PDF, image, or text up to 10MB. Readable text from files is added to this proof before submission.
+                  Screenshot, PDF, or text up to 10MB. Analysis is saved with the proof before submission.
                 </p>
 
                 <input
@@ -1591,7 +1606,7 @@ export default function Proof() {
                       <div className="flex items-center gap-2 text-xs">
                         <ScanLine className="h-3.5 w-3.5 text-primary" />
                         <span className="font-mono uppercase tracking-widest text-[10px] text-muted-foreground">
-                          Captured text - editable
+                          Captured analysis - editable
                         </span>
                         {extractedEdited && (
                           <span className="font-mono uppercase tracking-widest text-[9px] text-primary">edited</span>
@@ -1671,7 +1686,8 @@ export default function Proof() {
               disabled={
                 submitting ||
                 attachmentBusy ||
-                !content.trim() ||
+                !hasProofContent(content, attachmentText) ||
+                attachState.status === "failed" ||
                 !title.trim() ||
                 (!firstProofMode && !artifactType.trim())
               }
@@ -1840,7 +1856,7 @@ export default function Proof() {
         )}
 
         {/* Completed artifacts */}
-        {!firstProofMode && (
+        {!embedded && !firstProofMode && (
           <Card className="panel p-4 max-w-full overflow-hidden">
             <div className="flex items-center gap-2 mb-3">
               <Gavel className="h-4 w-4 text-primary" />
@@ -1857,7 +1873,7 @@ export default function Proof() {
         )}
 
         {/* Missed */}
-        {!firstProofMode && (
+        {!embedded && !firstProofMode && (
           <MobileCollapse
             eyebrow="Missed"
             label={`Missed Proof Contracts (${filteredMissed.length})`}
@@ -1878,7 +1894,7 @@ export default function Proof() {
           </MobileCollapse>
         )}
       </div>
-    </AppShell>
+    </Shell>
   );
 }
 
@@ -2120,7 +2136,49 @@ function CompletedArtifactsList({ items }: { items: ProofArtifactRow[] }) {
   );
 }
 
-function CompletedArtifactCard({ artifact }: { artifact: ProofArtifactRow }) {
+function EvidenceAttachmentLink({ artifact }: { artifact: ProofArtifactRow }) {
+  const [opening, setOpening] = useState(false);
+  if (!artifact.attachment_path && !artifact.attachment_url) return null;
+
+  const openEvidence = async () => {
+    if (opening) return;
+    setOpening(true);
+    try {
+      let href = artifact.attachment_url;
+      if (artifact.attachment_path) {
+        const { data, error } = await supabase.storage
+          .from("proof-attachments")
+          .createSignedUrl(artifact.attachment_path, 60 * 60);
+        if (error) throw error;
+        href = data.signedUrl;
+      }
+      if (!href) throw new Error("No evidence link is available.");
+      const link = document.createElement("a");
+      link.href = href;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.click();
+    } catch {
+      toast.error("This evidence file could not be opened. Try again.");
+    } finally {
+      setOpening(false);
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={() => void openEvidence()}
+      disabled={opening}
+      className="mt-2 inline-flex items-center gap-1.5 text-left text-xs text-primary hover:underline break-all disabled:opacity-60"
+    >
+      <Paperclip className="h-3 w-3 shrink-0" />
+      {opening ? "Opening evidence…" : artifact.attachment_name ?? "attached evidence"}
+    </button>
+  );
+}
+
+export function CompletedArtifactCard({ artifact }: { artifact: ProofArtifactRow }) {
   const isMobile = useIsMobile();
   const [open, setOpen] = useState(false);
   const fullFeedback: string = artifact.feedback ?? "";
@@ -2157,17 +2215,7 @@ function CompletedArtifactCard({ artifact }: { artifact: ProofArtifactRow }) {
           Next upgrade: {extractNextUpgrade({ nextUpgrade: artifact.next_upgrade, content: artifact.content })}
         </p>
       )}
-      {artifact.attachment_url && (
-        <a
-          href={artifact.attachment_url}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-2 inline-flex items-center gap-1.5 text-xs text-primary hover:underline break-all"
-        >
-          <Paperclip className="h-3 w-3 shrink-0" />
-          {artifact.attachment_name ?? "attached evidence"}
-        </a>
-      )}
+      <EvidenceAttachmentLink artifact={artifact} />
       {isLong && (
         <button
           type="button"
