@@ -1,376 +1,116 @@
-import { Link } from "react-router-dom";
-import {
-  ArrowRight,
-  Bot,
-  CheckCircle2,
-  FileCheck2,
-  Gavel,
-  ScrollText,
-  ShieldCheck,
-  Swords,
-  Target,
-  Trophy,
-} from "lucide-react";
-import { EblockiLogo } from "@/components/eblocki/EblockiLogo";
+import { useEffect, useRef, useState } from "react";
+import { ArrowDown, ArrowRight, Check, CheckCheck, Clock3, Copy, Fingerprint, GitBranch, LockKeyhole, ShieldCheck } from "lucide-react";
 import { Seo } from "@/components/Seo";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { logEvent } from "@/lib/eblocki/analytics";
+import { demoGate, GROUNDING_SECONDS, signDemoReceipt, type AgencyState } from "@/lib/eblocki/csgp-demo";
 
-const GAME_LOOP = [
-  {
-    icon: Target,
-    label: "01",
-    title: "Do one real thing",
-    body: "Eblocki gives you one task for today. It happens in real life: write, build, train, sell, practise, or decide.",
-  },
-  {
-    icon: FileCheck2,
-    label: "02",
-    title: "Show what you made",
-    body: "Paste the actual thing you produced — the notes, the answer, the commit, the numbers. Ticking a box does not count.",
-  },
-  {
-    icon: Gavel,
-    label: "03",
-    title: "Get an honest verdict",
-    body: "Eblocki judges the evidence against a clear standard and tells you what counted, what didn't, and how to make it stronger.",
-  },
-  {
-    icon: Trophy,
-    label: "04",
-    title: "Earn progress you can trust",
-    body: "Levels and XP only move after real evidence is filed and judged. Nothing is handed out for good intentions.",
-  },
-  {
-    icon: Bot,
-    label: "05",
-    title: "Get tomorrow's move",
-    body: "Eblocki reads your record, names what is actually holding you back, and gives you one next move — not a to-do list.",
-  },
-] as const;
+const FIT_CHECK = "mailto:tristan01sinclair@gmail.com?subject=CSGP%20v1.0%20Founding%20Pilot";
+const CLAIM_PILOT = "mailto:tristan01sinclair@gmail.com?subject=Claim%20CSGP%20Founding%20Pilot%20Slot";
+const STATES: AgencyState[] = ["CALM_GROUNDED", "RUSHED_REACTIVE", "FATIGUED_LOW_CAPACITY"];
+const FAILURE_MODES = [
+  { icon: GitBranch, title: "Persuasive Framing Distortion", body: "LLMs can sound certain about unverified guesses. CSGP partitions outputs into Verified Facts vs. Model Inferences before a human decides.", tag: "PARTITION THE EVIDENCE" },
+  { icon: Clock3, title: "High-Velocity Rubber-Stamping", body: "Rapid approvals trigger a mandatory 20-second grounding pause and state check. Rushed or fatigued approvals route to the Parking Lot.", tag: "INTERRUPT THE IMPULSE" },
+  { icon: Fingerprint, title: "Zero Audit Trail", body: "When a client or insurer asks who approved an AI action, standard logs show a click. CSGP is designed to emit a signed record of the human attestation.", tag: "RECORD THE JUDGMENT" },
+];
+
+function JsonPreview({ value }: { value: unknown }) {
+  return <pre className="overflow-x-auto p-5 font-mono text-[11px] leading-[1.9] sm:p-6 sm:text-xs"><code>{JSON.stringify(value, null, 2).split("\n").map((line, index) => {
+    const parts = line.match(/^(\s*)("[^"]+")(.*)$/);
+    return <span key={index} className="block">{parts ? <>{parts[1]}<span className="text-muted-foreground">{parts[2]}</span><span className={line.includes("true") ? "text-primary" : "text-foreground"}>{parts[3]}</span></> : line}</span>;
+  })}</code></pre>;
+}
+
+function ReceiptDemo() {
+  const [state, setState] = useState<AgencyState | null>(null);
+  const [startedAt, setStartedAt] = useState<number | null>(null);
+  const [elapsed, setElapsed] = useState(0);
+  const [receipt, setReceipt] = useState<Awaited<ReturnType<typeof signDemoReceipt>> | null>(null);
+  const [signing, setSigning] = useState(false);
+  const [message, setMessage] = useState("");
+  const [copied, setCopied] = useState(false);
+  const generation = useRef(0);
+  const gate = demoGate(state, elapsed);
+  const remaining = Math.max(0, GROUNDING_SECONDS - Math.floor(elapsed));
+
+  useEffect(() => {
+    if (startedAt === null) return;
+    const update = () => setElapsed((performance.now() - startedAt) / 1000);
+    update();
+    const id = window.setInterval(update, 250);
+    return () => window.clearInterval(id);
+  }, [startedAt]);
+
+  function reset() {
+    generation.current += 1;
+    setState(null); setStartedAt(null); setElapsed(0); setReceipt(null); setMessage(""); setCopied(false); setSigning(false);
+  }
+
+  async function sign() {
+    if (gate !== "READY_TO_ATTEST" || signing || receipt) return;
+    const version = generation.current;
+    setSigning(true); setMessage("");
+    try {
+      const result = await signDemoReceipt(elapsed);
+      if (version === generation.current) setReceipt(result);
+    } catch {
+      if (version === generation.current) setMessage("Your browser could not sign this demo. Try an up-to-date browser with Ed25519 support.");
+    } finally {
+      if (version === generation.current) setSigning(false);
+    }
+  }
+
+  const preview = receipt ?? {
+    protocol_version: "csgp-1.0", receipt_id: "rcpt_ed25519_00481", evaluation_id: "eval_99b7c4e1", demo_only: true,
+    final_gate_status: gate,
+    attestation: { self_reported_state: state ?? "AWAITING_STATE_CHECK", actual_pause_elapsed_sec: Math.floor(elapsed), decision: "AWAITING_ATTESTATION" },
+    cryptographic_proof: { algorithm: "Ed25519", signed_payload_sha256: null, signature_verified: false },
+  };
+
+  async function copy() {
+    try { await navigator.clipboard.writeText(JSON.stringify(preview, null, 2)); setCopied(true); setMessage(""); }
+    catch { setMessage("Clipboard access is unavailable. Select and copy the JSON below instead."); }
+  }
+
+  return <div className="mt-8 grid overflow-hidden rounded-lg border border-border lg:grid-cols-2">
+    <div className="min-w-0 border-b border-border lg:border-b-0 lg:border-r">
+      <div className="flex items-center justify-between gap-3 border-b border-border bg-card px-5 py-4"><span className="csgp-label">01 / Quarantine gate</span><LockKeyhole className="h-4 w-4 text-warning" /></div>
+      <div className="p-5 sm:p-6">
+        <div className="flex flex-wrap items-center gap-2"><span className="csgp-tag border-warning/30 bg-warning/5 text-warning">{receipt ? "PERMITTED" : gate}</span><span className="font-mono text-[11px] text-muted-foreground">eval_99b7c4e1</span></div>
+        <div className="mt-6 border-l-2 border-primary bg-primary/5 p-4"><span className="csgp-label text-primary">Verified fact / example input</span><p className="mt-2 text-sm leading-6">Target configuration modifies rate-limit rules on prod-gateway-01.</p><p className="mt-3 font-mono text-[10px] text-muted-foreground">sha256:8f43...27aa4 · illustrative hash</p></div>
+        <div className="mt-3 border-l-2 border-warning bg-warning/5 p-4"><span className="csgp-label text-warning">Model inference</span><p className="mt-2 text-sm leading-6">Deployment unlikely to drop active WebSocket connections.</p><p className="mt-3 font-mono text-[10px] text-warning">78% confidence — unverified</p></div>
+        <div className="mt-6 flex items-center justify-between gap-3 border-y border-border py-4"><div><p className="text-sm font-medium">Ground before you approve.</p><p className="mt-1 text-xs text-muted-foreground">A real pause. No skip button.</p></div><span className="font-mono text-2xl tabular-nums" aria-live="off">{String(remaining).padStart(2, "0")}<span className="ml-1 text-xs text-muted-foreground">sec</span></span></div>
+        <Button variant="outline" className="mt-4 w-full" disabled={startedAt !== null} onClick={() => setStartedAt(performance.now())}>{startedAt === null ? "Start 20-second grounding demo" : remaining > 0 ? "Grounding pause in progress" : "Grounding pause complete"}<Clock3 className="h-4 w-4" /></Button>
+        <fieldset className="mt-5" disabled={signing || !!receipt}><legend className="csgp-label mb-3">Check your current state</legend><div className="flex flex-wrap gap-2">{STATES.map(option => <button key={option} type="button" aria-pressed={state === option} onClick={() => { setState(option); setCopied(false); }} className={`min-h-11 rounded border px-3 py-2 font-mono text-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 ${state === option ? option === "CALM_GROUNDED" ? "border-primary bg-primary/10 text-primary" : "border-warning bg-warning/10 text-warning" : "border-border text-muted-foreground hover:text-foreground"}`}>{option}</button>)}</div></fieldset>
+        <p className="mt-4 min-h-10 text-xs leading-5 text-muted-foreground" role="status">{receipt ? "Demo receipt signed and verified in this browser. No AI action was executed." : gate === "PARKED_IN_PARKING_LOT" ? "Approval parked. Return when grounded; elapsed time alone cannot unlock this gate." : remaining > 0 ? "Complete the pause and select CALM_GROUNDED to unlock attestation." : state === null ? "Select your state before attesting." : "Pause complete. Your calm-state attestation can now be signed."}</p>
+        <div className="mt-3 flex gap-2"><Button className="flex-1" disabled={gate !== "READY_TO_ATTEST" || signing || !!receipt} onClick={() => void sign()}><ShieldCheck className="h-4 w-4" />{receipt ? "Receipt verified" : signing ? "Signing…" : "Sign & Emit Receipt"}</Button><Button variant="ghost" onClick={reset}>Reset</Button></div>
+      </div>
+    </div>
+    <div className="min-w-0 bg-card/40"><div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-card px-5 py-3"><span className="csgp-label">02 / Human-agency receipt</span><Button variant="ghost" size="sm" onClick={() => void copy()}>{copied ? <CheckCheck className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}{copied ? "Copied JSON" : "Copy JSON"}</Button></div><JsonPreview value={preview} /><div className="border-t border-border px-5 py-4"><p className={`flex items-center gap-2 font-mono text-[10px] ${receipt ? "text-primary" : "text-muted-foreground"}`}><span className={`h-1.5 w-1.5 rounded-full ${receipt ? "bg-primary" : "bg-muted-foreground"}`} />{receipt ? "ED25519 SIGNATURE VERIFIED · DEMO KEY" : "UNSIGNED PREVIEW · NOT A PRODUCTION RECEIPT"}</p><p className="mt-3 text-xs leading-5 text-muted-foreground">This demo uses an ephemeral browser key. It attests to a self-reported state—not the truth of an inference or a verified identity. Nothing is sent to a server.</p>{message && <p className="mt-3 text-xs text-warning" role="alert">{message}</p>}</div></div>
+  </div>;
+}
 
 export default function Landing() {
-  return (
-    <div className="operator-surface life-game-shell">
-      <Seo
-        title="eblocki — Stop Fake Productivity. Turn Effort Into Proof."
-        description="Free and open source. Do one real task, show the evidence, get an honest verdict and your next move. Progress only counts when proof exists."
-        path="/"
-      />
-
-      <header className="operator-chrome sticky top-0 z-40 border-b safe-top safe-x">
-        <div className="container flex min-h-16 items-center justify-between gap-3">
-          <Link to="/" className="operator-interactive operator-hit inline-flex items-center">
-            <EblockiLogo variant="compact" size="md" />
-          </Link>
-          <nav className="flex items-center gap-3">
-            <a
-              href="#how-xp-works"
-              className="operator-interactive operator-hit hidden items-center px-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground sm:inline-flex"
-            >
-              What counts as proof
-            </a>
-            <Link
-              to="/demo"
-              className="operator-interactive operator-hit inline-flex items-center px-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground"
-            >
-              Demo
-            </Link>
-            <Link
-              to="/auth"
-              className="operator-interactive operator-hit inline-flex items-center px-2 font-mono text-[10px] uppercase tracking-widest text-primary"
-            >
-              Sign in
-            </Link>
-          </nav>
-        </div>
-      </header>
-
-      <main>
-        <section className="grid-bg border-b border-border">
-          <div className="container grid gap-8 py-12 md:grid-cols-[minmax(0,1fr)_minmax(360px,0.9fr)] md:items-center md:py-20 lg:py-24">
-            <div className="max-w-3xl">
-              <div className="operator-label-signal">
-                &gt; Free // open source // no subscriptions
-              </div>
-              <h1 className="operator-heading-1 mt-5 md:text-6xl lg:text-7xl">
-                Stop fake productivity.
-                <br />
-                <span className="text-primary">Turn effort into proof.</span>
-              </h1>
-              <p className="operator-body mt-6 max-w-xl md:text-lg">
-                Most trackers reward ticking boxes. Eblocki asks for the actual thing you made,
-                judges it honestly, and gives you one next move. Your levels are built from real
-                evidence, so the progress you see is progress you genuinely earned.
-              </p>
-
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                <Button asChild size="lg" className="w-full sm:w-auto">
-                  <Link
-                    to="/auth"
-                    onClick={() => {
-                      void logEvent("activation_landing_primary_cta_clicked", {
-                        route: "/",
-                        destination: "/auth",
-                        ctaName: "start_your_run",
-                      });
-                    }}
-                  >
-                    Start your run <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
-                <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
-                  <Link
-                    to="/demo"
-                    onClick={() => {
-                      void logEvent("life_game_demo_started", {
-                        route: "/",
-                        source: "landing",
-                      });
-                    }}
-                  >
-                    Play the demo
-                  </Link>
-                </Button>
-                <Button asChild size="lg" variant="ghost" className="w-full sm:w-auto">
-                  <a href="#how-xp-works">
-                    See what counts as proof
-                  </a>
-                </Button>
-              </div>
-
-              <div className="operator-label-signal mt-8 flex min-h-11 items-center gap-2 rounded-md border border-primary/30 bg-primary/[0.05] px-3 py-2 sm:inline-flex">
-                <ShieldCheck className="h-4 w-4" />
-No proof, no progress — that is the whole rule
-              </div>
-            </div>
-
-            <CharacterPreview />
-          </div>
-        </section>
-
-        <section className="operator-section">
-          <div className="container">
-            <div className="max-w-2xl">
-              <div className="operator-label-signal">
-                How it works
-              </div>
-              <h2 className="operator-heading-2 mt-2 md:text-4xl">
-                Five steps. Two minutes a day.
-              </h2>
-              <p className="operator-body mt-3">
-                Your first goal is not to become perfect. Your first goal is to submit one honest
-                piece of proof. Everything else follows from that.
-              </p>
-            </div>
-
-            <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-              {GAME_LOOP.map(({ icon: Icon, label, title, body }) => (
-                <Card key={title} className="operator-panel p-5">
-                  <div className="flex items-center justify-between">
-                    <span className="operator-label">
-                      {label}
-                    </span>
-                    <Icon className="h-4 w-4 text-primary" />
-                  </div>
-                  <h3 className="operator-heading-3 mt-4">{title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-muted-foreground">{body}</p>
-                </Card>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="how-xp-works" className="operator-section">
-          <div className="container grid gap-8 md:grid-cols-[0.8fr_1.2fr] md:items-start">
-            <div>
-              <div className="operator-label-signal">
-                What counts as proof
-              </div>
-              <h2 className="operator-heading-2 mt-2 md:text-4xl">
-                You cannot award yourself progress.
-              </h2>
-              <p className="operator-body mt-4">
-                Proof is anything someone else could look at: a written answer, a page of worked
-                problems, a commit, a recording, a session log, a number that moved. Reading,
-                planning, organising and &quot;feeling productive&quot; do not count on their own.
-                Planning is useful. Hiding inside planning is not.
-              </p>
-            </div>
-
-            <div className="space-y-3">
-              <EvidenceRule
-                title="Evidence before completion"
-                body="There is no &quot;mark as done&quot; shortcut. Tasks that need proof send you to log the real artifact instead."
-              />
-              <EvidenceRule
-                title="Honest states, always"
-                body="If something has not been judged yet, Eblocki says so. It never shows you a success you have not earned."
-              />
-              <EvidenceRule
-                title="Practice is free, progress is earned"
-                body="You can drill and play as much as you like. Your levels only move once a result is filed as evidence and judged."
-              />
-            </div>
-          </div>
-        </section>
-
-        <section className="operator-section">
-          <div className="container grid gap-4 md:grid-cols-2">
-            <Card className="operator-panel p-6 sm:p-8">
-              <Bot className="h-5 w-5 text-primary" />
-              <div className="operator-label-signal mt-5">
-                Your next move
-              </div>
-              <h2 className="mt-2 text-2xl font-semibold">One clear instruction.</h2>
-              <p className="mt-3 leading-7 text-muted-foreground">
-                Eblocki spots what you have been avoiding, gives you a single task, tells you exactly
-                what evidence to bring back, and keeps working even when AI is offline.
-              </p>
-            </Card>
-            <Card className="operator-panel p-6 sm:p-8">
-              <Swords className="h-5 w-5 text-primary" />
-              <div className="operator-label-signal mt-5">
-                Arena
-              </div>
-              <h2 className="mt-2 text-2xl font-semibold">Practice under pressure.</h2>
-              <p className="mt-3 leading-7 text-muted-foreground">
-                Drill timed reps for your subject or skill, review how you did, then file the result
-                as proof when it is good enough for a real verdict.
-              </p>
-            </Card>
-          </div>
-        </section>
-
-        <section className="operator-section">
-          <div className="container text-center">
-            <div className="mx-auto max-w-2xl">
-              <div className="operator-label-signal">
-                Start with one piece of proof
-              </div>
-              <h2 className="mt-3 text-3xl font-semibold tracking-tight md:text-5xl">
-                See what you have actually done.
-              </h2>
-              <p className="mt-4 text-muted-foreground">
-                Try the demo with no account and no sign-up, or start for free and log your first
-                proof in under two minutes. Free forever, open source, no ads.
-              </p>
-              <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-                <Button asChild size="lg" className="w-full sm:w-auto">
-                  <Link to="/auth">
-                    Start your run <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
-                <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
-                  <Link to="/demo">
-                    Play the demo
-                  </Link>
-                </Button>
-              </div>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <footer className="safe-bottom safe-x">
-        <div className="container flex flex-col gap-4 py-8 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <EblockiLogo variant="compact" size="sm" />
-          <div className="flex flex-wrap gap-4 font-mono text-[10px] uppercase tracking-widest">
-            <Link to="/legal/privacy" className="operator-interactive inline-flex min-h-11 items-center">Privacy</Link>
-            <Link to="/legal/terms" className="operator-interactive inline-flex min-h-11 items-center">Terms</Link>
-            <Link to="/legal/ai-disclosure" className="operator-interactive inline-flex min-h-11 items-center">AI disclosure</Link>
-          </div>
-        </div>
-      </footer>
-    </div>
-  );
-}
-function CharacterPreview() {
-  return (
-    <Card className="operator-panel-accent overflow-hidden">
-      <div className="border-b border-border bg-primary/[0.04] px-4 py-3">
-        <div className="flex items-center justify-between gap-3 font-mono text-[9px] uppercase tracking-[0.2em]">
-          <span className="text-primary">Character preview</span>
-          <span className="text-muted-foreground">Sample data</span>
-        </div>
-      </div>
-      <div className="p-5">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <div className="operator-label-signal">
-              Operator Level 12
-            </div>
-            <h2 className="mt-1 text-xl font-semibold">Compound Operator</h2>
-          </div>
-          <div className="text-right">
-            <div className="operator-number text-lg font-semibold">4,280</div>
-            <div className="font-mono text-[8px] uppercase tracking-widest text-muted-foreground">
-              Total XP
-            </div>
-          </div>
-        </div>
-        <Progress value={59.5} className="mt-4 h-2" />
-
-        <div className="mt-5 rounded-sm border border-primary/30 bg-primary/[0.04] p-4">
-          <div className="font-mono text-[9px] uppercase tracking-[0.2em] text-primary">
-            Active quest
-          </div>
-          <div className="mt-2 font-semibold">Ship one verified product improvement</div>
-          <div className="mt-3 rounded-sm border border-border bg-background/50 p-3">
-            <div className="font-mono text-[8px] uppercase tracking-widest text-muted-foreground">
-              Evidence required
-            </div>
-            <p className="mt-1 text-xs text-foreground">Commit + relevant command output</p>
-          </div>
-        </div>
-
-        <div className="mt-4 grid gap-2 sm:grid-cols-2">
-          <PreviewPanel
-            icon={Bot}
-            label="Your next move"
-            value="Polishing is protecting you from a verdict."
-          />
-          <PreviewPanel
-            icon={ScrollText}
-            label="Run Log"
-            value="MIND LEVEL 13 → 14 // +96 XP"
-          />
-        </div>
-      </div>
-    </Card>
-  );
-}
-
-function PreviewPanel({
-  icon: Icon,
-  label,
-  value,
-}: {
-  icon: typeof Bot;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="operator-panel p-3">
-      <div className="flex items-center gap-2 font-mono text-[8px] uppercase tracking-widest text-muted-foreground">
-        <Icon className="h-3 w-3 text-primary" />
-        {label}
-      </div>
-      <p className="mt-2 text-xs leading-5">{value}</p>
-    </div>
-  );
-}
-
-function EvidenceRule({ title, body }: { title: string; body: string }) {
-  return (
-    <div className="operator-panel flex gap-3 p-4">
-      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-      <div>
-        <h3 className="font-semibold">{title}</h3>
-        <p className="mt-1 text-sm leading-6 text-muted-foreground">{body}</p>
-      </div>
-    </div>
-  );
+  return <div className="csgp-page min-h-screen bg-background font-sans text-foreground">
+    <Seo title="eblocki — CSGP v1.0 Founding Pilot" description="A cognitive grounding gate for high-risk AI workflows. Explore the 20-second quarantine demo, inspect an Ed25519 receipt, and discuss a 30-day founding pilot." path="/" />
+    <a href="#main" className="sr-only z-50 bg-background p-4 text-primary focus:not-sr-only focus:absolute">Skip to content</a>
+    <header className="border-b border-border"><div className="csgp-container flex min-h-20 flex-wrap items-center justify-between gap-4 py-4"><a href="#" aria-label="eblocki home" className="flex items-center gap-3"><span className="text-2xl font-semibold tracking-[-0.07em]">eblocki<span className="text-primary">.</span></span><span className="csgp-tag text-muted-foreground">CSGP v1.0 SPEC</span></a><nav aria-label="Page navigation" className="flex flex-wrap items-center gap-5 text-xs"><a href="#failure-modes" className="hidden min-h-11 items-center text-muted-foreground hover:text-foreground md:inline-flex">Failure Modes</a><a href="#receipt-preview" className="hidden min-h-11 items-center text-muted-foreground hover:text-foreground md:inline-flex">Receipt Preview</a><a href="#founding-pilot" className="hidden min-h-11 items-center text-muted-foreground hover:text-foreground md:inline-flex">Founding Pilot</a><Button asChild variant="outline" size="sm"><a href={FIT_CHECK}>Book Fit Check <ArrowRight /></a></Button></nav></div></header>
+    <main id="main" className="csgp-container">
+      <section className="border-b border-border py-16 sm:py-24 lg:py-28">
+        <p className="csgp-label flex items-center gap-2 text-primary"><span className="h-1.5 w-1.5 rounded-full bg-primary" />Cognitive governance middleware for AI workflows</p>
+        <h1 className="mt-7 max-w-[950px] text-[clamp(2.5rem,5.4vw,4.6rem)] font-medium leading-[1.07] tracking-[-0.055em]">Stop AI Rubber-Stamping<br className="hidden sm:block" /> Before It Costs You a Client.</h1>
+        <p className="mt-7 max-w-[720px] text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">A pre-execution circuit breaker and Ed25519 proof ledger for teams running autonomous AI agents. Separate verified facts from model inferences, interrupt rushed approvals, and generate tamper-evident human-oversight receipts.</p>
+        <div className="mt-9 flex flex-col gap-3 sm:flex-row"><Button asChild size="lg" className="px-5 text-sm"><a href={FIT_CHECK}>Book a 15-Min Pilot Fit Check <ArrowRight /></a></Button><Button asChild size="lg" variant="outline" className="px-5 text-sm"><a href="#receipt-preview">Inspect Sample Ed25519 Receipt <ArrowDown /></a></Button></div>
+        <div className="mt-9 flex flex-wrap gap-x-6 gap-y-3 font-mono text-[10px] tracking-wide text-muted-foreground"><span>01 / PARTITION FACTS & INFERENCES</span><span>02 / PRESERVE HUMAN AGENCY</span><span>03 / SIGN THE ATTESTATION</span></div>
+      </section>
+      <section id="failure-modes" className="csgp-section"><p className="csgp-label text-muted-foreground">The failure surface</p><h2 className="csgp-heading mt-3">Three Failure Modes Blocked</h2><p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">Designed to put a deliberate human decision between an agent’s recommendation and execution.</p><div className="mt-8 grid gap-4 md:grid-cols-3">{FAILURE_MODES.map(({ icon: Icon, title, body, tag }, index) => <article key={title} className="flex flex-col rounded-md border border-border bg-card/40 p-6"><div className="flex items-center justify-between"><span className="font-mono text-xs text-muted-foreground">0{index + 1}</span><Icon className="h-5 w-5 text-muted-foreground" /></div><h3 className="mt-6 text-lg font-medium leading-6">{title}</h3><p className="mt-3 flex-1 text-sm leading-6 text-muted-foreground">{body}</p><p className="csgp-label mt-7 border-t border-border pt-4 text-primary">{tag}</p></article>)}</div></section>
+      <section id="receipt-preview" className="csgp-section border-t border-border"><div className="flex flex-wrap items-end justify-between gap-4"><div><p className="csgp-label text-muted-foreground">Interactive protocol preview</p><h2 className="csgp-heading mt-3">The pause is the point.</h2><p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground">Try the quarantine gate. Inspect what changes when a human takes responsibility.</p></div><span className="csgp-tag text-muted-foreground">LOCAL DEMO / NO LIVE EXECUTION</span></div><ReceiptDemo /></section>
+      <section id="founding-pilot" className="csgp-section border-t border-border"><div className="rounded-lg border border-primary/30 bg-card/40 p-6 sm:p-10 lg:p-12"><span className="csgp-tag border-primary/30 bg-primary/5 text-primary">Q1 FOUNDING PILOT — 3 SLOTS AVAILABLE</span><h2 className="csgp-heading mt-6 max-w-2xl">Wrap One High-Risk AI Workflow in 30 Days</h2><p className="mt-4 max-w-2xl text-sm leading-6 text-muted-foreground">A focused, hands-on pilot—not another dashboard. Agree the workflow, failure criteria, and deployment scope during your fit check.</p><div className="mt-8 grid gap-8 lg:grid-cols-[1.35fr_1fr]"><div><p className="csgp-label mb-5 text-muted-foreground">Proposed pilot deliverables</p><ul className="space-y-5 text-sm leading-6">{[
+        <>Hosted CSGP v1.0 evaluation & attestation proxy <span className="block break-words font-mono text-[11px] text-muted-foreground">/v1/csgp/evaluate & /v1/csgp/attest</span></>,
+        <>Custom webhook or deploy-gate integration for one staging or production workflow</>,
+        <>Weekly cognitive drift summary + exportable Ed25519 audit receipts</>,
+        <>Privacy-first architecture target: compliance metadata and hashes, never private prompts</>,
+      ].map((item, index) => <li key={index} className="flex gap-3"><Check className="mt-1 h-4 w-4 shrink-0 text-primary" /><span>{item}</span></li>)}</ul></div><div className="border-t border-border pt-7 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0"><p className="csgp-label text-muted-foreground">One workflow. One flat fee.</p><p className="mt-4 text-4xl font-medium tracking-tight">$450 <span className="text-base text-muted-foreground">AUD</span></p><p className="mt-2 text-sm text-muted-foreground">Flat / 30 days</p><p className="mt-5 text-sm leading-6 text-muted-foreground">Credited 100% toward an annual workspace license, or fully refunded if CSGP fails to catch or pause a single high-risk slip.</p><Button asChild className="mt-6 w-full whitespace-normal text-center"><a href={CLAIM_PILOT}>Claim a Founding Pilot Slot <ArrowRight /></a></Button><p className="mt-3 text-center font-mono text-[10px] text-muted-foreground">START WITH A CONVERSATION. NO CHECKOUT.</p></div></div><p className="mt-8 border-t border-border pt-5 text-xs leading-5 text-muted-foreground">Pilot scope and success criteria are agreed before work begins. This page demonstrates the protocol concept; it does not claim a deployed production proxy, independent certification, or guaranteed prevention of every AI error.</p></div></section>
+    </main>
+    <footer className="border-t border-border"><div className="csgp-container flex flex-col justify-between gap-4 py-7 text-[11px] leading-5 text-muted-foreground lg:flex-row"><p><span className="font-medium text-foreground">eblocki</span> — Cognitive Safety & Grounding Protocol (CSGP v1.0)</p><p>Built in Perth, Western Australia <span className="px-1 text-border">|</span> Tristan Sinclair <span className="px-1 text-border">|</span> ABN 33 528 473 619</p></div></footer>
+  </div>;
 }

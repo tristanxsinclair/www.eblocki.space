@@ -22,3 +22,10 @@
 - [ ] Reduce proof capture to essential fields with a compact standard and one-tap attachment access.
 - [ ] Make desktop and mobile navigation reflect the active workspace section.
 - [ ] Verify task editing, proof prefill, attachment access, mobile layout, tests, lint, and build.
+
+## CSGP public pilot page
+
+- [x] Replace public landing and metadata with the supplied clinical CSGP pilot brief; preserve private app flows.
+- [x] Implement a 20-second quarantine demo with state gating and honestly verified browser-only receipt signatures.
+- [x] Verify demo rules, copy control, contact links, mobile/desktop layout, lint, and build (419 tests pass; browser signature/tamper checks pass).
+- [ ] Remove hosting badge if permitted (blocked by current role or plan).

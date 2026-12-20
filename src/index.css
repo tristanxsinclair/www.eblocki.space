@@ -694,3 +694,31 @@ html, body, #root {
     animation: none !important;
   }
 }
+
+/* CSGP pilot palette is scoped to the public page; the existing app is unchanged. */
+@layer components {
+  .csgp-page {
+    --background: 223 28% 5%;
+    --foreground: 0 0% 100%;
+    --card: 223 26% 7%;
+    --card-foreground: 0 0% 100%;
+    --border: 220 23% 15%;
+    --input: 220 23% 15%;
+    --muted-foreground: 219 14% 65%;
+    --primary: 160 84% 39%;
+    --primary-foreground: 223 28% 5%;
+    --accent: 220 23% 15%;
+    --accent-foreground: 0 0% 100%;
+    --warning: 38 92% 50%;
+    --ring: 160 84% 39%;
+  }
+  .csgp-container { @apply mx-auto w-full max-w-[1120px] px-5 sm:px-8; }
+  .csgp-section { @apply py-14 sm:py-20; scroll-margin-top: 24px; }
+  .csgp-label { @apply font-mono text-[10px] font-medium uppercase tracking-[0.12em] leading-5; }
+  .csgp-tag { @apply inline-flex max-w-full items-center rounded border border-border px-2.5 py-1.5 font-mono text-[9px] leading-4 tracking-wide; overflow-wrap: anywhere; }
+  .csgp-heading { @apply text-3xl font-medium leading-tight tracking-[-0.035em] sm:text-4xl; }
+}
+html:has(.csgp-page) { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html:has(.csgp-page) { scroll-behavior: auto; }
+}
