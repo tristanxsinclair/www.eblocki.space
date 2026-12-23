@@ -23,7 +23,10 @@ mcp-dist/
 *.njsproj
 *.sln
 *.sw?
+# Env files: never track; .env.example is the only tracked template
 .env
+.env.*
+!.env.example
 
 # Playwright auth storage state (contains session tokens)
 playwright/.auth/
